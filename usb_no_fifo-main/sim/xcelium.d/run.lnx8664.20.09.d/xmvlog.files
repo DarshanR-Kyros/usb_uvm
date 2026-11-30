@@ -1,0 +1,36 @@
+//
+// File created by:  xrun
+// Do not modify this file
+//
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/pkg.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/bit_enable.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/bit_stuffer.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/nrzi_encoder.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/piso.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/tx_data_line_state_converter.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/FSM.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/tx_phy_mux.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/eop.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/phy_tx_top.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/nrzi_decoder.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/sipo.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/sync_deglitch.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/bit_unstuffer.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/bus_reset.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/line_state_detector.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/rx_ctrl.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/oversampler.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/sync_eop_detector.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/phase_acc.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/cdr_top.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/phy_rx_top.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/edge_err_detection.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/usb_clk_div.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/loop_filter.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/sampler.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/usb_elbuffer.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/phy_top.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/usb_phy_if.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/rtl/usb_bus_if.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/test_pkg/usb_phy_tb_pkg.sv
+/home/sgeuser8/Desktop/usb_no_fifo/usb_no_fifo-main/env/top_tb.sv

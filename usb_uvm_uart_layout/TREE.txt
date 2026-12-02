@@ -1,8 +1,11 @@
 usb_uvm_uart_layout/
   ANALYSIS.md
   README.md
+  SIGNOFF_STATUS.md
   SLAVE_MODEL_README.md
+  SVA_PLAN.md
   TESTPLAN.md
+  VERIFICATION_AUDIT.md
   apb_agent/README.md
   apb_agent/phy_agent.sv
   apb_agent/phy_agent_config.sv
@@ -16,6 +19,7 @@ usb_uvm_uart_layout/
   env/usb_phy_env.sv
   env/usb_phy_env_config.sv
   env/usb_phy_scb.sv
+  env/usb_phy_top_assertions.sv
   rtl/FSM.sv
   rtl/bit_enable.sv
   rtl/bit_stuffer.sv
@@ -62,6 +66,8 @@ usb_uvm_uart_layout/
   test/usb_phy_cdr_test.sv
   test/usb_phy_fault_test.sv
   test/usb_phy_full_path_test.sv
+  test/usb_phy_peer_replay_test.sv
+  test/usb_phy_random_path_test.sv
   test/usb_phy_reset_test.sv
   test/usb_phy_slave_rx_test.sv
   test/usb_phy_slave_turnaround_test.sv

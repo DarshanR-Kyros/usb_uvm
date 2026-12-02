@@ -20,7 +20,7 @@ class usb_phy_rx_error_corner_test extends usb_phy_base_test;
     old_stuff=env.scoreboard.rx_stuff_error_count;
     env.scoreboard.require_expected_rx=1;
     env.usb_ag.send_packet(data);
-    for(int t=0;t<period*25 &&
+    for(int t=0;t<period*25+512 &&
         env.scoreboard.rx_eop_count<clean_packets;t++) @(posedge vif.clk);
     if(env.scoreboard.rx_eop_count!=clean_packets ||
        env.scoreboard.rx_byte_count!=clean_bytes)
@@ -48,7 +48,7 @@ class usb_phy_rx_error_corner_test extends usb_phy_base_test;
     old_sync=env.scoreboard.rx_sync_error_count;
     old_sop=env.scoreboard.rx_sop_count;
     seq.start(env.usb_ag.sequencer);
-    for(int t=0;t<period*8 && env.scoreboard.rx_sync_error_count==old_sync;t++)
+    for(int t=0;t<period*8+512 && env.scoreboard.rx_sync_error_count==old_sync;t++)
       @(posedge vif.clk);
     if(env.scoreboard.rx_sync_error_count!=old_sync+1 ||
        env.scoreboard.rx_sop_count!=old_sop)
@@ -65,8 +65,6 @@ class usb_phy_rx_error_corner_test extends usb_phy_base_test;
     virtual usb_phy_if #(8) vif=env_cfg.phy_cfg.vif;
     phase.raise_objection(this);
     wait(vif.rst_n===1'b1);
-    if(env_cfg.speed==HS)
-      `uvm_fatal("RX_CORNER","Supplied CDR does not implement HS receive")
     period=env_cfg.usb_bfm_cfg.default_bit_time_cycles;
     env.scoreboard.expect_sync_err=1;
     env.scoreboard.expect_line_err=1;
@@ -75,7 +73,7 @@ class usb_phy_rx_error_corner_test extends usb_phy_base_test;
     clean_bytes=env.scoreboard.rx_byte_count;
     repeat(period*10) @(posedge vif.clk);
     bad_sync("five-symbol truncated SYNC",5);
-    bad_sync("seventeen-symbol overlong SYNC",17);
+    bad_sync("overlong SYNC",env_cfg.speed==HS ? 33 : 17);
     seq=usb_slave_packet_seq::type_id::create("middle_byte_se1");
     seq.packet_speed=env_cfg.speed;
     seq.score_packet=0;
@@ -86,7 +84,7 @@ class usb_phy_rx_error_corner_test extends usb_phy_base_test;
     old_line=env.scoreboard.rx_line_error_count;
     old_error=env.scoreboard.rx_error_count;
     seq.start(env.usb_ag.sequencer);
-    for(int t=0;t<period*20 &&
+    for(int t=0;t<period*20+512 &&
         env.scoreboard.rx_line_error_count==old_line;t++) @(posedge vif.clk);
     if(env.scoreboard.rx_line_error_count!=old_line+1 ||
        env.scoreboard.rx_error_count!=old_error+1)

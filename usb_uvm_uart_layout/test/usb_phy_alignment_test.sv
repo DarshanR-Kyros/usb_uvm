@@ -11,22 +11,26 @@ class usb_phy_alignment_test extends usb_phy_base_test;
     int old_eop,old_align,old_error;
     phase.raise_objection(this);
     wait(env_cfg.phy_cfg.vif.rst_n===1'b1);
-    if(env_cfg.speed==HS)
-      `uvm_fatal("ALIGN","HS RX absent in supplied CDR RTL")
+
     period=env_cfg.usb_bfm_cfg.default_bit_time_cycles;
     env.scoreboard.require_expected_rx=1;
+    env.scoreboard.expect_align_err=1;
     repeat(period*10) @(posedge env_cfg.phy_cfg.vif.clk);
-    for(int bits=1;bits<=6;bits++) begin
+    for(int bits=1;bits<=7;bits++) begin
       packet=usb_slave_packet_seq::type_id::create($sformatf("dribble_%0d",bits));
       packet.packet_speed=env_cfg.speed;
-      packet.dribble_bits=bits;
+      if(env_cfg.speed!=HS && bits<=6) packet.dribble_bits=bits;
+      else begin
+        packet.partial_bit_count=bits;
+        packet.partial_value=0;
+      end
       packet.payload.push_back(8'h2d);
       packet.payload.push_back(8'h00); // Last bit zero clears stuffing run.
       old_eop=env.scoreboard.rx_eop_count;
       old_align=env.scoreboard.rx_align_error_count;
       old_error=env.scoreboard.rx_error_count;
       packet.start(env.usb_ag.sequencer);
-      for(int t=0;t<period*15 && env.scoreboard.rx_eop_count==old_eop;t++)
+      for(int t=0;t<period*15+512 && env.scoreboard.rx_eop_count==old_eop;t++)
         @(posedge env_cfg.phy_cfg.vif.clk);
       // T_END reports the final alignment status after the last byte token.
       for(int t=0;t<32 && env.scoreboard.rx_align_error_count==old_align;t++)

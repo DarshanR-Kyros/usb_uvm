@@ -1,0 +1,4 @@
+xrun -defparam top_tb.EB_DEPTH=16 -defparam top_tb.EB_PREFILL=2 -defparam top_tb.SIE_PHASE=0 -64bit -uvm -sv -access +rwc -f filelist.f -top top_tb \
+	-elaborate -l logs/elaborate.log
+make: xrun: No such file or directory
+make: *** [Makefile:153: compile] Error 127

@@ -13,7 +13,11 @@ interface usb_phy_if #(
 
   logic rst_n;
   speed_t usb_speed;
+  int eb_depth;
+  int unsigned eb_write_wraps,eb_read_wraps,eb_end_collisions;
+  logic tx_eop_active;
   logic sie_clk_en;
+  bit usb_turnaround_check_enable;
   logic sie_clk_gate; // Testbench SIE stall control; normally high.
 
 
@@ -86,6 +90,7 @@ interface usb_phy_if #(
   logic [1:0] cdr_state;
   logic cdr_ce;
   logic cdr_recovered_bit_clk;
+  logic rx_internal_eop;
   logic cdr_dp_out;
   logic cdr_dm_out;
 

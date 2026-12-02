@@ -274,6 +274,12 @@ class usb_tx_wire_checker extends uvm_component;
           `uvm_error("TX_WIRE","Invalid speed during TX")
         else if ((cycles_in_packet % period) == 0)
           observed.push_back({vif.cb_mon.dp,vif.cb_mon.dm});
+        else if (observed.size() != 0 &&
+                 {vif.cb_mon.dp,vif.cb_mon.dm} !== observed[$])
+          `uvm_error("TX_WIRE_TIMING",$sformatf(
+            "TX line changed inside bit slot: speed=%s cycle=%0d period=%0d expected=%b actual=%b",
+            vif.cb_mon.usb_speed.name(),cycles_in_packet,period,observed[$],
+            {vif.cb_mon.dp,vif.cb_mon.dm}))
         cycles_in_packet++;
       end else if (previous_valid) begin
         compare_packet();
@@ -308,13 +314,27 @@ class usb_slave_packet_seq extends uvm_sequence #(usb_bfm_transaction);
   int unsigned eop_se0_bits = 2; // Detector accepts 1..3 at FS/LS.
   bit inject_se1 = 0;
   bit omit_stuffed_zero = 0;
+  int omit_stuff_after_byte = -1; // -1 injects at every eligible run; otherwise one selected byte.
+  bit omit_eop = 0;
+  int stuck_after_byte = -1;
+  int unsigned stuck_symbols = 0;
+  bit stuck_k = 0;
   bit break_sync = 0;
   int unsigned sync_alt_symbols = 0; // 0: nominal 7/31; otherwise explicit alternating count.
+  int truncate_after_bit = -1; // Emit EOP immediately after this payload bit.
+  int inject_se1_after_bit = -1; // Zero-based payload-bit index; -1 disables.
   int inject_se1_after_byte = -1; // -1: end of payload; otherwise after zero-based byte.
   int unsigned jitter_cycles = 0; // alternating +/- system clocks per bit
   int unsigned phase_offset_cycles = 0; // J idle before first SYNC symbol
   int signed bit_rate_ppm = 0; // fractional bit period offset, accumulated over symbols
   int unsigned dribble_bits = 0; // extra identical J/K bits before FS/LS EOP
+  bit hs_precise_timing = 0;
+  longint unsigned hs_phase_fs = 0;
+  int signed hs_rate_ppm = 0;
+  int unsigned hs_jitter_fs = 0;
+  int unsigned hs_eop_dribble_bits = 0; // hub-added symbols following HS EOP
+  int unsigned partial_bit_count = 0;
+  byte unsigned partial_value = 0;
   bit hs_sof_eop = 0; // HS SOF uses forty EOP symbols rather than eight.
 
   function new(string name = "usb_slave_packet_seq");
@@ -351,13 +371,14 @@ class usb_slave_packet_seq extends uvm_sequence #(usb_bfm_transaction);
     longint signed rate_accum;
     int signed correction;
     bit p, m;
+    bit payload_truncated;
     usb_bfm_transaction req;
 
     if (!(packet_speed inside {LS, FS, HS}))
       `uvm_fatal("USB_SLAVE", "Invalid USB speed")
     // Expected RX bytes come from the independent peer payload at every
     // speed. A missing HS receive path must fail when HS traffic is scored.
-    if (payload.size() == 0)
+    if (payload.size() == 0 && score_packet)
       `uvm_fatal("USB_SLAVE", "Use at least one byte for a scored packet")
     if (jitter_cycles > 1 || (packet_speed == HS && jitter_cycles != 0))
       `uvm_fatal("USB_SLAVE", "This directed CDR test supports at most +/-1 system clock")
@@ -368,9 +389,17 @@ class usb_slave_packet_seq extends uvm_sequence #(usb_bfm_transaction);
       `uvm_fatal("USB_SLAVE", "Peer rate offset is limited to +/-2500 ppm; LS wider compliance corners need another run mode")
     if (dribble_bits > 6 || (packet_speed == HS && dribble_bits != 0))
       `uvm_fatal("USB_SLAVE", "Dribble option is FS/LS only (at most six bits)")
+    if (hs_eop_dribble_bits > 20 || (packet_speed != HS && hs_eop_dribble_bits != 0))
+      `uvm_fatal("USB_SLAVE", "HS post-EOP dribble must be 0..20 symbols and HS only")
+    if (omit_stuff_after_byte < -1 || omit_stuff_after_byte >= int'(payload.size()))
+      `uvm_fatal("USB_SLAVE", "Stuff error injection byte index is outside the payload")
     if (sync_alt_symbols > 61 ||
         (sync_alt_symbols != 0 && (sync_alt_symbols % 2) == 0))
       `uvm_fatal("USB_SLAVE", "SYNC alternating count must be odd and <=61")
+    if(truncate_after_bit < -1 || truncate_after_bit >= int'(payload.size()*8))
+      `uvm_fatal("USB_SLAVE", "Truncation bit is outside payload")
+    if(inject_se1_after_bit < -1 || inject_se1_after_bit >= int'(payload.size()*8))
+      `uvm_fatal("USB_SLAVE", "SE1 insertion bit is outside payload")
     if (inject_se1_after_byte < -1 ||
         (inject_se1_after_byte >= 0 &&
          inject_se1_after_byte >= int'(payload.size())))
@@ -394,34 +423,87 @@ class usb_slave_packet_seq extends uvm_sequence #(usb_bfm_transaction);
     level = break_sync ? SYM_J : SYM_K;
     ones = break_sync ? 0 : 1; // The last valid SYNC '1' counts.
 
+    payload_truncated=0;
     foreach (payload[i]) begin
       for (int b = 0; b < 8; b++) begin
         if (!payload[i][b]) level = opposite(level);
         symbols.push_back(level);
         ones = payload[i][b] ? ones + 1 : 0;
         if (ones == 6) begin
-          if (!omit_stuffed_zero) begin
+          if (!(omit_stuffed_zero && (omit_stuff_after_byte == -1 || omit_stuff_after_byte == i))) begin
             level = opposite(level);
             symbols.push_back(level); // Mandatory stuffed zero.
           end
           ones = 0;
         end
+        if(inject_se1 && inject_se1_after_bit==i*8+b)
+          symbols.push_back(SYM_SE1);
+        if(truncate_after_bit==i*8+b) begin
+          payload_truncated=1;
+          break;
+        end
       end
-      if (inject_se1 && inject_se1_after_byte == i)
+      if(payload_truncated) break;
+      if (i == stuck_after_byte)
+        repeat(stuck_symbols) symbols.push_back(stuck_k ? SYM_K : SYM_J);
+      if (inject_se1 && inject_se1_after_bit<0 && inject_se1_after_byte == i)
         symbols.push_back(SYM_SE1);
     end
     // NRZI ones hold the final differential line level. Select a payload
     // ending in zero in the alignment test so dribble cannot imply stuffing.
+    if(partial_bit_count > 7)
+      `uvm_fatal("USB_SLAVE","Partial final byte requires 0..7 bits")
+    for(int b=0;b<partial_bit_count;b++) begin
+      if(!partial_value[b]) level=opposite(level);
+      symbols.push_back(level);
+      ones=partial_value[b] ? ones+1 : 0;
+      if(ones==6) begin
+        level=opposite(level);
+        symbols.push_back(level);
+        ones=0;
+      end
+    end
     repeat (dribble_bits) symbols.push_back(level);
-    if (inject_se1 && inject_se1_after_byte == -1)
+    if (inject_se1 && inject_se1_after_bit<0 && inject_se1_after_byte == -1)
       symbols.push_back(SYM_SE1);
-    if (packet_speed == HS) begin
+    if (!omit_eop && packet_speed == HS) begin
       // HS EOP is an unstuffed NRZ 01111111 (40 bits for SOF):
       // a transition, followed by an identical J/K symbol run.
       repeat (hs_sof_eop ? 40 : 8) symbols.push_back(opposite(level));
-    end else begin
+      // Hub repeaters may append random symbols after the required EOP.
+      // Draw them independently of the DUT while retaining reproducible seeds.
+      repeat (hs_eop_dribble_bits)
+        symbols.push_back($urandom_range(0,1) ? SYM_J : SYM_K);
+    end else if (!omit_eop) begin
       repeat (eop_se0_bits) symbols.push_back(SYM_SE0);
       symbols.push_back(SYM_J);
+    end
+
+    if(hs_precise_timing) begin
+      longint signed nominal_fs, duration_fs, rate_remainder;
+      if(packet_speed!=HS || hs_phase_fs>=2083333 ||
+         hs_jitter_fs>30000 || hs_rate_ppm < -500 || hs_rate_ppm > 500)
+        `uvm_fatal("USB_TIMED","HS phase, rate, or jitter outside supported range")
+      req=usb_bfm_transaction::type_id::create("timed_packet");
+      start_item(req);
+      req.speed=packet_speed;
+      req.timed_packet=1;
+      req.timed_phase_fs=hs_phase_fs;
+      nominal_fs=2083333;
+      rate_remainder=0;
+      foreach(symbols[i]) begin
+        line_levels(symbols[i],packet_speed,p,m);
+        req.timed_lines.push_back({p,m});
+        rate_remainder += nominal_fs * hs_rate_ppm;
+        duration_fs=nominal_fs + rate_remainder/1000000 +
+                    ((i%2==0) ? int'(hs_jitter_fs) : -int'(hs_jitter_fs));
+        rate_remainder %= 1000000;
+        req.timed_durations_fs.push_back(duration_fs);
+      end
+      if(score_packet)
+        foreach(payload[j]) req.expected_rx_bytes.push_back(payload[j]);
+      finish_item(req);
+      return;
     end
 
     if (phase_offset_cycles != 0) begin
@@ -538,7 +620,7 @@ class usb_slave_response_seq extends uvm_sequence #(usb_bfm_transaction);
   speed_t packet_speed = FS;
   byte unsigned response_bytes[$];
   int unsigned turnaround_bits = 2;
-  bit score_hs_rx = 0;
+  bit score_hs_rx = 1;
   int unsigned timeout_clocks = 1_000_000;
   int unsigned packet_id;
 
@@ -580,7 +662,7 @@ class usb_slave_response_seq extends uvm_sequence #(usb_bfm_transaction);
     packet = usb_slave_packet_seq::type_id::create("response_packet");
     packet.packet_speed = packet_speed;
     packet.packet_id = packet_id;
-    packet.score_packet = (packet_speed != HS) || score_hs_rx;
+    packet.score_packet = 1;
     foreach (response_bytes[i]) packet.payload.push_back(response_bytes[i]);
     packet.start(seqr);
   endtask
@@ -661,7 +743,7 @@ class usb_slave_model extends usb_bfm_agent;
     packet.packet_id=next_packet_id++;
     packet.eop_se0_bits=se0_bits;
     packet.hs_sof_eop=hs_sof_eop;
-    packet.score_packet=(cfg.speed != HS) || score_hs_rx;
+    packet.score_packet=1;
     foreach (bytes[i]) packet.payload.push_back(bytes[i]);
     // Same-direction HS packets require a quiet interval. The response
     // sequence below uses its shorter, opposite-direction turnaround.

@@ -16,7 +16,7 @@ class usb_phy_back_to_back_test extends usb_phy_base_test;
       tx.bytes.push_back(8'ha5);
       tx.start(env.phy_ag.sequencer);
     end
-    if (env_cfg.speed!=HS) begin
+    begin
       env.scoreboard.require_expected_rx=1;
       repeat(env_cfg.usb_bfm_cfg.default_bit_time_cycles*10)
         @(posedge env_cfg.phy_cfg.vif.clk);

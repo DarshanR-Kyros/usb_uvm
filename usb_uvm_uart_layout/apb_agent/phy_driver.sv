@@ -12,6 +12,7 @@ class phy_driver extends uvm_driver #(phy_transaction);
   // Accepted transaction counter
   int unsigned driven_transactions;
   bit packet_sof;
+  uvm_analysis_port #(phy_transaction) offered_tx_port;
 
   // Constructor
   function new(
@@ -20,6 +21,7 @@ class phy_driver extends uvm_driver #(phy_transaction);
   );
     super.new(name, parent);
     driven_transactions = 0;
+    offered_tx_port = new("offered_tx_port",this);
   endfunction
 
 
@@ -158,6 +160,15 @@ class phy_driver extends uvm_driver #(phy_transaction);
 
     end
 
+    // Publish the source byte before presenting it to the interface.
+    // The monitor independently reports the actual accepted value.
+    begin
+      phy_transaction offered;
+      offered=phy_transaction::type_id::create("offered");
+      offered.copy(tr);
+      offered_tx_port.write(offered);
+    end
+
     // Optional delay before this byte
     repeat (tr.delay_cycles) begin
       @(vif.cb_drv);
@@ -226,6 +237,7 @@ class phy_driver extends uvm_driver #(phy_transaction);
     // Keep it asserted until the complete pad packet, including EOP, ends.
     if (tr.eop) begin
       int unsigned timeout_cycles;
+      timeout_cycles = 0;
       while (vif.tx_valid !== 1'b1 && vif.rst_n === 1'b1 &&
              timeout_cycles++ < 1000000)
         @(vif.cb_drv);

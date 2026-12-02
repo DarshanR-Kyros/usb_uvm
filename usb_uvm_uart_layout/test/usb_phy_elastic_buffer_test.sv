@@ -13,20 +13,18 @@ class usb_phy_elastic_buffer_test extends usb_phy_base_test;
     int expected_packets;
     phase.raise_objection(this);
     wait (env_cfg.phy_cfg.vif.rst_n === 1'b1);
-    if (env_cfg.speed == HS)
-      `uvm_fatal("EB_TEST","Supplied CDR has no high-speed receive path")
     env.scoreboard.require_expected_rx = 1;
     period=env_cfg.usb_bfm_cfg.default_bit_time_cycles;
     expected_packets=0;
     repeat(period*10) @(posedge env_cfg.phy_cfg.vif.clk);
 
     for (int n=1;n<=4;n++) begin
-      if (n==3) continue;
+
       payload.delete();
       for (int i=0;i<n;i++) payload.push_back(8'(8'h2d+i));
       expected_packets++;
       env.usb_ag.send_packet(payload);
-      for (int t=0;t<period*15 &&
+      for (int t=0;t<period*15+512 &&
                        env.scoreboard.rx_eop_count<expected_packets;t++)
         @(posedge env_cfg.phy_cfg.vif.clk);
       // The status token follows the last data byte and closes RxActive one

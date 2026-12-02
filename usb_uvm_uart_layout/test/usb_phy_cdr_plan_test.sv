@@ -176,8 +176,40 @@ class usb_phy_cdr_plan_test extends usb_phy_base_test;
     phase.raise_objection(this);
     vif=env_cfg.phy_cfg.vif;
     wait(vif.rst_n===1'b1);
-    if(env_cfg.speed==HS)
-      `uvm_fatal("CDR_PLAN","Run LS or FS; HS RX is checked by usb_phy_hs_rx_required_test")
+    if(env_cfg.speed==HS) begin
+      usb_slave_packet_seq hs_packet;
+      int previous_bytes,previous_eop,strobe_count;
+      bit completed;
+      env.scoreboard.require_expected_rx=1;
+      hs_packet=usb_slave_packet_seq::type_id::create("cdr_hs_packet");
+      hs_packet.packet_speed=HS;
+      hs_packet.payload.push_back(8'h2d);
+      hs_packet.payload.push_back(8'ha5);
+      hs_packet.payload.push_back(8'h00);
+      previous_bytes=env.scoreboard.rx_byte_count;
+      previous_eop=env.scoreboard.rx_eop_count;
+      strobe_count=0;
+      completed=0;
+      repeat(88) @(posedge vif.clk);
+      fork
+        begin hs_packet.start(env.usb_ag.sequencer); completed=1; end
+        begin
+          while(!completed) begin
+            @(negedge vif.clk);
+            if(vif.cdr_recovered_bit_clk===1'b1) strobe_count++;
+          end
+        end
+      join
+      for(int t=0;t<512 && env.scoreboard.rx_eop_count==previous_eop;t++)
+        @(posedge vif.clk);
+      if(strobe_count==0 || env.scoreboard.rx_byte_count!=previous_bytes+3 ||
+         env.scoreboard.rx_eop_count!=previous_eop+1)
+        `uvm_error("PHY06_CDR_HS",$sformatf("HS expected recovered samples and 3 bytes with EOP; observed samples=%0d bytes=%0d EOP=%0d",
+          strobe_count,env.scoreboard.rx_byte_count-previous_bytes,
+          env.scoreboard.rx_eop_count-previous_eop))
+      phase.drop_objection(this);
+      return;
+    end
     initial_speed=env_cfg.speed;
     env.scoreboard.require_expected_rx=1;
     fork monitor_cdr(); join_none

@@ -74,8 +74,6 @@ class usb_phy_peer_replay_test extends usb_phy_base_test;
     byte unsigned data[$];
     phase.raise_objection(this);
     wait(env_cfg.phy_cfg.vif.rst_n===1'b1);
-    if (env_cfg.speed==HS)
-      `uvm_fatal("PEER_REPLAY","Supplied DUT has no HS receive path")
     if (env.scoreboard==null || env.phy_ag.sequencer==null ||
         env.usb_ag.sequencer==null)
       `uvm_fatal("PEER_REPLAY","Active agents and scoreboard required")

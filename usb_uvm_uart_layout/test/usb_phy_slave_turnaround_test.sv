@@ -13,8 +13,6 @@ class usb_phy_slave_turnaround_test extends usb_phy_base_test;
     byte unsigned response_bytes[$];
     phase.raise_objection(this);
     wait (env_cfg.phy_cfg.vif.rst_n === 1'b1);
-    if (env_cfg.speed == HS)
-      `uvm_fatal("TURNAROUND", "HS RX is out of scope")
     if (env.phy_ag.sequencer == null || env.usb_ag.sequencer == null)
       `uvm_fatal("TURNAROUND", "Both active agents are required")
     env.scoreboard.require_expected_rx = 1;

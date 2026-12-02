@@ -1,6 +1,6 @@
 
-`timescale 1ns/1fs
-module top_tb;
+//`timescale 1ns/1fs
+module top_tb #(parameter int EB_DEPTH=16, EB_PREFILL=2, SIE_PHASE=0);
 
   import uvm_pkg::*;
   import usb_phy_pkg::*;
@@ -47,6 +47,7 @@ module top_tb;
     .clk(clk)
   );
 
+  usb_phy_turnaround_spec_checker turnaround_checks (.phy_if(phy_if),.bus_if(bus_if));
   usb_phy_top_assertions top_checks (
     .phy_if(phy_if),
     .bus_if(bus_if)
@@ -58,7 +59,7 @@ module top_tb;
   // --------------------------------------------------
 
   phy_top #(
-    .WIDTH(WIDTH)
+    .EB_DEPTH(EB_DEPTH), .EB_PREFILL(EB_PREFILL), .WIDTH(WIDTH)
   ) dut (
 
     // Clock and reset
@@ -106,9 +107,30 @@ module top_tb;
 
   );
 
+  usb_phy_eb_checker #(.WIDTH(WIDTH),.DEPTH(EB_DEPTH),.PREFILL(EB_PREFILL)) eb_checks (
+    .clk(clk),.rst_n(phy_if.rst_n),.sie_clk_en(phy_if.sie_clk_en),
+    .speed(phy_if.usb_speed),
+    .push(dut.dut_rx.u_eb.push),.pop(dut.dut_rx.u_eb.pop),
+    .in_valid(dut.dut_rx.u_eb.in_valid),.in_data(dut.dut_rx.u_eb.in_data),
+    .in_sop(dut.dut_rx.u_eb.in_sop),.in_eop(dut.dut_rx.u_eb.in_eop),
+    .ev_end(dut.dut_rx.u_eb.ev_end),.end_pend(dut.dut_rx.u_eb.end_pend),
+    .overflow_pending(dut.dut_rx.u_eb.ovf_pkt),
+    .in_line_err(dut.dut_rx.u_eb.in_line_err),.in_stuff_err(dut.dut_rx.u_eb.in_stuff_err),
+    .in_align_err(dut.dut_rx.u_eb.in_align_err),
+    .push_ent(dut.dut_rx.u_eb.push_ent),.head(dut.dut_rx.u_eb.head),
+    .level(dut.dut_rx.u_eb.level),.wr_ptr(dut.dut_rx.u_eb.wr_ptr),
+    .rd_ptr(dut.dut_rx.u_eb.rd_ptr),.start_ok(dut.dut_rx.u_eb.start_ok),
+    .end_cnt(dut.dut_rx.u_eb.end_cnt)
+  );
+
+  assign phy_if.eb_end_collisions=eb_checks.collision_count;
+  assign phy_if.eb_write_wraps=eb_checks.write_wraps;
+  assign phy_if.eb_read_wraps=eb_checks.read_wraps;
+
   // The supplied phy_top declares overflow internally and does not expose
   // it as a top-level port. Observe the internal status for verification.
   assign phy_if.rx_eb_overflow = dut.rx_eb_overflow;
+  assign phy_if.rx_internal_eop = dut.dut_rx.eop_det;
   assign phy_if.cdr_locked = dut.dut_cdr.locked;
   assign phy_if.cdr_state = dut.dut_cdr.fsm_state;
   assign phy_if.cdr_ce = dut.dut_cdr.ce;
@@ -154,7 +176,16 @@ assign bus_if.bit_tick = dut.dut_tx.bit_tick;
     .clk(clk), .rst_n(phy_if.rst_n), .sie_clk(sie_clk),
     .sie_clk_en(sie_clk_raw_en)
   );
-  assign phy_if.sie_clk_en = sie_clk_raw_en && phy_if.sie_clk_gate;
+  logic [7:0] en_history;
+  always_ff @(posedge clk or negedge phy_if.rst_n)
+    if(!phy_if.rst_n) en_history <= '0;
+    else en_history <= {en_history[6:0],sie_clk_raw_en};
+  if(SIE_PHASE==0)
+    assign phy_if.sie_clk_en = sie_clk_raw_en && phy_if.sie_clk_gate;
+  else
+    assign phy_if.sie_clk_en = en_history[SIE_PHASE-1] && phy_if.sie_clk_gate;
+  initial phy_if.eb_depth=EB_DEPTH;
+  assign phy_if.tx_eop_active=dut.dut_tx.eop_valid;
 
 
   // --------------------------------------------------

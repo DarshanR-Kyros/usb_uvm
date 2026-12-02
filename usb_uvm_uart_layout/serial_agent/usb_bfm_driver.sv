@@ -13,6 +13,7 @@ class usb_bfm_driver extends uvm_driver #(usb_bfm_transaction);
   virtual usb_phy_if #(8) phy_vif;
   uvm_analysis_port #(usb_bfm_transaction) expected_rx_port;
   bit packet_in_progress;
+  bit discard_interrupted_packet;
   int unsigned peer_symbols_checked;
   int unsigned peer_packets_sent;
   int unsigned peer_line_errors;
@@ -113,7 +114,10 @@ class usb_bfm_driver extends uvm_driver #(usb_bfm_transaction);
         UVM_MEDIUM
       )
 
-      drive_transaction(tr);
+      if(discard_interrupted_packet) begin
+        if(tr.packet_end) discard_interrupted_packet=0;
+      end else
+        drive_transaction(tr);
 
       seq_item_port.item_done();
 
@@ -207,6 +211,11 @@ class usb_bfm_driver extends uvm_driver #(usb_bfm_transaction);
     end
 
 
+    if(tr.timed_packet) begin
+      drive_timed_packet(tr);
+      return;
+    end
+
     // ----------------------------------------------
     // Validate duration
     // ----------------------------------------------
@@ -287,6 +296,13 @@ class usb_bfm_driver extends uvm_driver #(usb_bfm_transaction);
     // Check the resolved external pins midway through each bit/line segment.
     // This also works for HS, whose entire symbol lasts one system clock.
     @(negedge bus_vif.clk);
+    if(bus_vif.rst_n !== 1'b1) begin
+      discard_interrupted_packet = !tr.packet_end && packet_in_progress;
+      packet_in_progress = 0;
+      release_bus();
+      wait_for_reset_release();
+      return;
+    end
     check_peer_symbol(tr);
 
 
@@ -309,8 +325,10 @@ class usb_bfm_driver extends uvm_driver #(usb_bfm_transaction);
           "Reset asserted during bus segment"
         )
 
+        discard_interrupted_packet = !tr.packet_end && packet_in_progress;
         packet_in_progress = 0;
         release_bus();
+        wait_for_reset_release();
         return;
 
       end
@@ -366,6 +384,41 @@ class usb_bfm_driver extends uvm_driver #(usb_bfm_transaction);
       UVM_MEDIUM
     )
 
+  endtask
+
+  // One transaction owns a complete time-based waveform, so HS edge
+  // positions are not quantized by the 480 MHz driver clocking block.
+  task drive_timed_packet(usb_bfm_transaction tr);
+    usb_bfm_transaction expected_copy;
+    if(tr.timed_lines.size()==0 ||
+       tr.timed_lines.size()!=tr.timed_durations_fs.size()) begin
+      `uvm_error("USB_TIMED","Invalid timed waveform")
+      return;
+    end
+    if(tr.expected_rx_bytes.size()!=0) begin
+      expected_copy=usb_bfm_transaction::type_id::create("timed_expected");
+      expected_copy.copy(tr);
+      expected_rx_port.write(expected_copy);
+    end
+    @(negedge bus_vif.clk);
+    #(tr.timed_phase_fs * 1fs);
+    phy_vif.analog_enable_req=1;
+    bus_vif.device_oe=1;
+    foreach(tr.timed_lines[i]) begin
+      if(bus_vif.rst_n !== 1'b1) begin
+        bus_vif.device_oe=0;
+        phy_vif.analog_serial=1;
+        return;
+      end
+      {bus_vif.device_dp,bus_vif.device_dm}=tr.timed_lines[i];
+      phy_vif.analog_serial=(tr.timed_lines[i]==2'b10);
+      if(bus_vif.phy_tx_valid===1'b1)
+        `uvm_error("USB_TIMED","Peer and DUT drive the bus simultaneously")
+      #(tr.timed_durations_fs[i] * 1fs);
+    end
+    bus_vif.device_oe=0;
+    phy_vif.analog_serial=1;
+    peer_packets_sent++;
   endtask
 
   task check_peer_symbol(usb_bfm_transaction tr);

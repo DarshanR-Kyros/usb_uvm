@@ -3,6 +3,87 @@ class usb_phy_coverage extends uvm_component;
   `uvm_component_utils(usb_phy_coverage)
   virtual usb_phy_if #(8) vif;
   int tx_len, rx_len;
+  covergroup cg_fault_matrix with function sample(speed_t speed,int kind,int position,
+                                                bit detected,bit recovered);
+    option.per_instance=1;
+    cp_speed: coverpoint speed {bins ls={LS};bins fs={FS};bins hs={HS};}
+    cp_kind: coverpoint kind {bins line={0};bins sync={1};bins stuff={2};bins stuck={3};bins partial={4};}
+    cp_position: coverpoint position {bins early={0};bins middle={1};bins late={2};}
+    cp_detected: coverpoint detected {bins yes={1};bins no={0};}
+    cp_recovered: coverpoint recovered {bins yes={1};bins no={0};}
+    speed_kind_position: cross cp_speed,cp_kind,cp_position;
+    speed_kind_detection: cross cp_speed,cp_kind,cp_detected,cp_recovered;
+  endgroup
+  function void sample_fault_matrix(speed_t speed,int kind,int position,bit detected,bit recovered);
+    cg_fault_matrix.sample(speed,kind,position,detected,recovered);
+  endfunction
+  covergroup cg_turnaround with function sample(speed_t speed,int gap);
+    option.per_instance=1;
+    cp_speed: coverpoint speed {bins ls={LS};bins fs={FS};bins hs={HS};}
+    cp_gap: coverpoint gap {bins short_gap={[2:4]};bins hs_gap={[8:24]};}
+    speed_gap: cross cp_speed,cp_gap;
+  endgroup
+  function void sample_turnaround(speed_t speed,int gap);
+    cg_turnaround.sample(speed,gap);
+  endfunction
+  covergroup cg_sie_violation with function sample(speed_t speed,int kind,bit detected);
+    option.per_instance=1;
+    cp_speed: coverpoint speed {bins ls={LS};bins fs={FS};bins hs={HS};}
+    cp_kind: coverpoint kind {bins valid_drop={0};bins data={1};bins sop={2};
+      bins eop={3};bins sof={4};bins unknown_data={5};bins unknown_valid={6};
+      bins missing_sop={7};bins held_valid={8};bins second_sop={9};}
+    cp_detected: coverpoint detected {bins yes={1};bins no={0};}
+    speed_kind_detected: cross cp_speed,cp_kind,cp_detected;
+  endgroup
+  function void sample_sie_violation(speed_t speed,int kind,bit detected);
+    cg_sie_violation.sample(speed,kind,detected);
+  endfunction
+  covergroup cg_mixed with function sample(speed_t speed,int action);
+    option.per_instance=1;
+    cp_speed: coverpoint speed {bins ls={LS};bins fs={FS};bins hs={HS};}
+    cp_action: coverpoint action {bins tx={0};bins rx={1};bins fault_recovery={2};bins reset_recovery={3};bins reset_tx={4};bins reset_rx={5};}
+    speed_action: cross cp_speed,cp_action;
+  endgroup
+  function void sample_mixed(speed_t speed,int action);
+    cg_mixed.sample(speed,action);
+  endfunction
+  covergroup cg_eb_random with function sample(speed_t speed,int length,int stall_phase,bit complete);
+    option.per_instance=1;
+    cp_speed: coverpoint speed {bins ls={LS}; bins fs={FS}; bins hs={HS};}
+    cp_length: coverpoint length {bins one={1}; bins short_pkt={[2:3]}; bins longer={[4:$]};}
+    cp_phase: coverpoint stall_phase {bins phases[]={[0:7]};}
+    cp_result: coverpoint complete {bins completed={1}; bins failed={0};}
+    speed_length: cross cp_speed,cp_length;
+    speed_phase_result: cross cp_speed,cp_phase,cp_result;
+  endgroup
+  function void sample_eb_random(speed_t speed,int length,int phase,bit complete);
+    cg_eb_random.sample(speed,length,phase,complete);
+  endfunction
+  covergroup cg_reset_phase with function sample(speed_t speed,int reset_case);
+    option.per_instance=1;
+    cp_speed: coverpoint speed {bins ls={LS}; bins fs={FS}; bins hs={HS};}
+    cp_phase: coverpoint reset_case {
+      bins power_on={0}; bins tx_sync={1}; bins rx_active={2};
+      bins tx_data={3}; bins tx_stuff={4}; bins tx_eop={5};
+      bins rx_sync={6}; bins rx_data={7}; bins rx_eop={8};
+    }
+    speed_phase: cross cp_speed,cp_phase;
+  endgroup
+  function void sample_reset_phase(speed_t speed,int reset_case);
+    cg_reset_phase.sample(speed,reset_case);
+  endfunction
+  covergroup cg_fault_position with function sample(speed_t speed,int position,bit detected,bit recovered);
+    option.per_instance=1;
+    cp_speed: coverpoint speed {bins ls={LS}; bins fs={FS}; bins hs={HS};}
+    cp_position: coverpoint position {bins first={0}; bins middle={[1:2]}; bins last={3};}
+    cp_detected: coverpoint detected {bins yes={1}; bins no={0};}
+    cp_recovered: coverpoint recovered {bins yes={1}; bins no={0};}
+    speed_position_detected: cross cp_speed,cp_position,cp_detected;
+    speed_recovered: cross cp_speed,cp_recovered;
+  endgroup
+  function void sample_fault_position(speed_t speed,int position,bit detected,bit recovered);
+    cg_fault_position.sample(speed,position,detected,recovered);
+  endfunction
   covergroup cg_tx with function sample(speed_t speed, int length,
                                         bit sof, bit stuffing_pattern);
     option.per_instance = 1;
@@ -41,6 +122,7 @@ class usb_phy_coverage extends uvm_component;
       bins eb_overflow={6'b000001};
       bins combinations=default;
     }
+    speed_status: cross cp_speed,cp_status;
   endgroup
 
   covergroup cg_cdr_state with function sample(speed_t speed,
@@ -56,7 +138,7 @@ class usb_phy_coverage extends uvm_component;
   covergroup cg_cdr_stim with function sample(speed_t speed,
                     int phase_clocks,int ppm,int jitter);
     option.per_instance=1;
-    cp_speed: coverpoint speed {bins ls={LS};bins fs={FS};}
+    cp_speed: coverpoint speed {bins ls={LS};bins fs={FS};bins hs={HS};}
     cp_phase: coverpoint phase_clocks {bins zero={0};bins shifted={[1:$]};}
     cp_rate: coverpoint ppm {bins neg={[-2500:-1]};bins nominal={0};
                              bins pos={[1:2500]};}
@@ -76,7 +158,7 @@ class usb_phy_coverage extends uvm_component;
   endfunction
 
   function new(string name="usb_phy_coverage",uvm_component parent=null);
-    super.new(name,parent); cg_tx=new(); cg_rx=new(); cg_status=new();
+    super.new(name,parent); cg_fault_matrix=new(); cg_turnaround=new(); cg_sie_violation=new(); cg_mixed=new(); cg_eb_random=new(); cg_reset_phase=new(); cg_fault_position=new(); cg_tx=new(); cg_rx=new(); cg_status=new();
     cg_cdr_state=new();cg_cdr_stim=new();cg_line_state=new();
   endfunction
   function void build_phase(uvm_phase phase);
@@ -148,5 +230,11 @@ class usb_phy_coverage extends uvm_component;
               cg_tx.get_inst_coverage(),cg_rx.get_inst_coverage(),
               cg_status.get_inst_coverage(),cg_cdr_state.get_inst_coverage(),
               cg_cdr_stim.get_inst_coverage(),cg_line_state.get_inst_coverage()),UVM_NONE)
+    `uvm_info("USB_COV_PLAN",$sformatf(
+      "fault_matrix=%0.1f%% turnaround=%0.1f%% SIE=%0.1f%% mixed=%0.1f%% EB=%0.1f%% reset=%0.1f%% fault_position=%0.1f%%",
+      cg_fault_matrix.get_inst_coverage(),cg_turnaround.get_inst_coverage(),
+      cg_sie_violation.get_inst_coverage(),cg_mixed.get_inst_coverage(),
+      cg_eb_random.get_inst_coverage(),cg_reset_phase.get_inst_coverage(),
+      cg_fault_position.get_inst_coverage()),UVM_NONE)
   endfunction
 endclass

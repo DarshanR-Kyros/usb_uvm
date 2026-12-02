@@ -6,6 +6,11 @@
 # Simulator
 XRUN        ?= xrun
 TOP         ?= top_tb
+EB_DEPTH ?= 16
+EB_PREFILL ?= 2
+SIE_PHASE ?= 0
+CLK_HZ_VALUES ?= 480000000
+USB_ROLE ?= 0
 FILELIST    ?= filelist.f
 
 # UVM test selection
@@ -21,7 +26,11 @@ USB_SPEED   ?= 1
 SEED        ?= 1
 FAULT       ?= 1
 RESET_CASE  ?= 0
+RANDOM_PACKETS ?= 500
+FAULT_ITERATIONS ?= 12
+MIN_TX_GAP_BITS ?= -1
 UVM_VERBOSITY ?= UVM_MEDIUM
+EXTRA_ARGS ?=
 
 # Output directories
 LOG_DIR     ?= logs
@@ -31,15 +40,18 @@ WORK_DIR    ?= xcelium_work
 LOG_FILE    = $(LOG_DIR)/$(TEST)_speed$(USB_SPEED)_fault$(FAULT)_reset$(RESET_CASE)_seed$(SEED).log
 
 # Xcelium options
-XRUN_FLAGS  = -64bit -uvm -sv -access +rwc
+XRUN_FLAGS  = -defparam $(TOP).EB_DEPTH=$(EB_DEPTH) -defparam $(TOP).EB_PREFILL=$(EB_PREFILL) -defparam $(TOP).SIE_PHASE=$(SIE_PHASE) -64bit -uvm -sv -access +rwc
 
 # Runtime arguments
 RUN_ARGS    = +UVM_TESTNAME=$(TEST) \
               +USB_SPEED=$(USB_SPEED) \
               +USB_FAULT=$(FAULT) \
               +RESET_CASE=$(RESET_CASE) \
+              +RANDOM_PACKETS=$(RANDOM_PACKETS) \
+              +FAULT_ITERATIONS=$(FAULT_ITERATIONS) \
+              +MIN_TX_GAP_BITS=$(MIN_TX_GAP_BITS) \
               +UVM_VERBOSITY=$(UVM_VERBOSITY) \
-              -seed $(SEED)
+              $(EXTRA_ARGS) -seed $(SEED)
 
 .PHONY: all run compile ls fs hs regression clean help
 
@@ -80,7 +92,7 @@ hs:
 # Each speed gets a separate log file.
 #-----------------------------------------------------------
 regression:
-	@bash ./run_regression.sh $(SEED)
+	@rc=0; bash ./run_regression.sh $(SEED) || rc=1; SEED=$(SEED) bash sweep.sh phase || rc=1; SEED=$(SEED) bash sweep.sh buffer || rc=1; SEED=$(SEED) bash fault_matrix.sh || rc=1; XRUN="$(XRUN)" CLK_HZ_VALUES="$(CLK_HZ_VALUES)" USB_ROLE="$(USB_ROLE)" bash run_rate_sweep.sh || rc=1; exit $$rc
 
 # Previous per-case recipe retained below for reference but not executed.
 legacy_regression:
@@ -169,3 +181,15 @@ help:
 	@echo "  USB_SPEED=0|1|2"
 	@echo "  SEED=1"
 	@echo "  UVM_VERBOSITY=UVM_MEDIUM"
+
+.PHONY: phase_sweep buffer_sweep fault_matrix
+phase_sweep:
+	@bash sweep.sh phase
+buffer_sweep:
+	@bash sweep.sh buffer
+fault_matrix:
+	@bash fault_matrix.sh
+
+.PHONY: rate_sweep
+rate_sweep:
+	@XRUN="$(XRUN)" CLK_HZ_VALUES="$(CLK_HZ_VALUES)" USB_ROLE="$(USB_ROLE)" bash ./run_rate_sweep.sh

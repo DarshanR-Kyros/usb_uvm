@@ -78,6 +78,8 @@
 ../rtl/usb_phy_if.sv
 ../rtl/usb_bus_if.sv
 ../env/usb_phy_top_assertions.sv
+../env/usb_phy_turnaround_spec_checker.sv
+../env/usb_phy_eb_checker.sv
 
 
   

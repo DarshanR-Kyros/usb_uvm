@@ -12,8 +12,7 @@ class usb_phy_rx_sync_limits_test extends usb_phy_base_test;
     int period;
     phase.raise_objection(this);
     wait(env_cfg.phy_cfg.vif.rst_n===1'b1);
-    if (env_cfg.speed==HS)
-      `uvm_fatal("SYNC_LIMIT","Use LS/FS; HS RX requirements use usb_phy_hs_rx_required_test")
+    if (env_cfg.speed==HS) begin alt[0]=11; alt[1]=21; alt[2]=31; end
     env.scoreboard.require_expected_rx=1;
     period=env_cfg.usb_bfm_cfg.default_bit_time_cycles;
     repeat(period*10) @(posedge env_cfg.phy_cfg.vif.clk);
@@ -27,7 +26,7 @@ class usb_phy_rx_sync_limits_test extends usb_phy_base_test;
       pkt.payload.push_back(8'h2d);
       pkt.payload.push_back(8'h00);
       pkt.start(env.usb_ag.sequencer);
-      for(int t=0;t<period*20 && env.scoreboard.rx_eop_count==old_eop;t++)
+      for(int t=0;t<period*20+512 && env.scoreboard.rx_eop_count==old_eop;t++)
         @(posedge env_cfg.phy_cfg.vif.clk);
       if(env.scoreboard.rx_eop_count!=old_eop+1 ||
          env.scoreboard.rx_byte_count!=old_bytes+2 ||
@@ -37,7 +36,7 @@ class usb_phy_rx_sync_limits_test extends usb_phy_base_test;
           alt[i],env.scoreboard.rx_eop_count-old_eop,
           env.scoreboard.rx_byte_count-old_bytes,
           env.scoreboard.rx_sync_error_count-old_sync))
-      repeat(period*10) @(posedge env_cfg.phy_cfg.vif.clk);
+      repeat(env_cfg.speed==HS ? 88 : period*10) @(posedge env_cfg.phy_cfg.vif.clk);
     end
     phase.drop_objection(this);
   endtask

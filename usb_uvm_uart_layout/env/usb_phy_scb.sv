@@ -8,6 +8,7 @@ class usb_phy_scb extends uvm_scoreboard;
   // ANALYSIS FIFOS
   // ==================================================
 
+  uvm_tlm_analysis_fifo #(phy_transaction) offered_tx_fifo;
   uvm_tlm_analysis_fifo #(phy_transaction) phy_fifo;
   uvm_tlm_analysis_fifo #(phy_transaction) txd_fifo;
   uvm_tlm_analysis_fifo #(phy_transaction) rxd_fifo;
@@ -25,6 +26,8 @@ class usb_phy_scb extends uvm_scoreboard;
   uvm_tlm_analysis_fifo #(usb_bfm_transaction) expected_rx_fifo;
   byte unsigned rx_expected_bytes[$];
   int unsigned rx_expected_lengths[$];
+  speed_t rx_expected_speeds[$];
+  speed_t rx_current_expected_speed;
   int unsigned rx_bytes_remaining;
   int unsigned rx_expected_packet_count;
   bit require_expected_rx = 0;
@@ -56,6 +59,7 @@ class usb_phy_scb extends uvm_scoreboard;
   // RX STATISTICS
   // ==================================================
 
+  byte unsigned rx_byte_history[$];
   int unsigned rx_byte_count;
   int unsigned rx_sop_count;
   int unsigned rx_eop_count;
@@ -67,7 +71,7 @@ class usb_phy_scb extends uvm_scoreboard;
   int unsigned rx_sync_error_count;
   int unsigned rx_bus_reset_count;
   int unsigned rx_eb_overflow_count;
-  bit expect_rx_error,expect_stuff_err,expect_line_err,expect_sync_err;
+  bit expect_rx_error,expect_stuff_err,expect_align_err,expect_line_err,expect_sync_err;
   bit prev_rx_error,prev_stuff_err,prev_align_err,prev_line_err;
   bit prev_sync_err,prev_bus_reset,prev_eb_overflow;
 
@@ -133,6 +137,7 @@ class usb_phy_scb extends uvm_scoreboard;
 
 
     // Create FIFOs
+    offered_tx_fifo = new("offered_tx_fifo", this);
     phy_fifo       = new("phy_fifo", this);
     txd_fifo       = new("txd_fifo", this);
     rxd_fifo       = new("rxd_fifo", this);
@@ -265,8 +270,10 @@ class usb_phy_scb extends uvm_scoreboard;
     forever begin
       @(negedge vif.rst_n);
       expected_txd.delete();
+      offered_tx_fifo.flush();
       rx_expected_bytes.delete();
       rx_expected_lengths.delete();
+      rx_expected_speeds.delete();
       rx_bytes_remaining = 0;
       tx_packet_active = 0;
       rx_packet_active = 0;
@@ -284,6 +291,7 @@ class usb_phy_scb extends uvm_scoreboard;
       if (exp_tr.expected_rx_bytes.size() == 0)
         `uvm_fatal("USB_SCB", "Empty expected RX packet")
       rx_expected_lengths.push_back(exp_tr.expected_rx_bytes.size());
+      rx_expected_speeds.push_back(exp_tr.speed);
       `uvm_info("USB_RX_EXPECT",$sformatf(
         "Peer queued RX packet id=%0d speed=%s length=%0d",
         exp_tr.transaction_id,exp_tr.speed.name(),exp_tr.expected_rx_bytes.size()),UVM_LOW)
@@ -341,6 +349,23 @@ class usb_phy_scb extends uvm_scoreboard;
       end
 
 
+      begin
+        phy_transaction offered;
+        if (!offered_tx_fifo.try_get(offered)) begin
+          total_errors++;
+          `uvm_error("TX_SOURCE","Observed an accepted SIE byte without a precommitted source byte")
+        end else if ({tx_tr.data,tx_tr.sop,tx_tr.eop,tx_tr.speed} !==
+                     {offered.data,offered.sop,offered.eop,offered.speed}) begin
+          total_errors++;
+          `uvm_error("TX_SOURCE",$sformatf(
+            "Accepted SIE mismatch speed=%s expected data=%02h SOP/EOP=%b%b actual data=%02h SOP/EOP=%b%b",
+            offered.speed.name(),offered.data,offered.sop,offered.eop,
+            tx_tr.data,tx_tr.sop,tx_tr.eop))
+        end else
+          `uvm_info("TX_SOURCE",$sformatf(
+            "MATCH speed=%s source=%02h accepted=%02h SOP/EOP=%b%b",
+            offered.speed.name(),offered.data,tx_tr.data,tx_tr.sop,tx_tr.eop),UVM_LOW)
+      end
       tx_handshake_count++;
       expected_txd.push_back(tx_tr);
       `uvm_info("USB_TX_SIE",$sformatf(
@@ -536,12 +561,24 @@ class usb_phy_scb extends uvm_scoreboard;
 
 
       rx_byte_count++;
+      rx_byte_history.push_back(rx_tr.data);
       have_expected = 0;
 
       if (!rx_packet_active && rx_bytes_remaining == 0) begin
-        if (rx_expected_lengths.size() != 0)
+        if (rx_expected_lengths.size() != 0) begin
           rx_bytes_remaining = rx_expected_lengths.pop_front();
-        else if (require_expected_rx) begin
+          if (rx_expected_speeds.size() == 0) begin
+            total_errors++;
+            `uvm_error("USB_SCB_RX","Missing expected packet speed")
+          end else begin
+            rx_current_expected_speed = rx_expected_speeds.pop_front();
+            if (rx_tr.speed != rx_current_expected_speed) begin
+              total_errors++;
+              `uvm_error("USB_SCB_RX",$sformatf("RX packet speed mismatch: expected=%s actual=%s",
+                rx_current_expected_speed.name(),rx_tr.speed.name()))
+            end
+          end
+        end else if (require_expected_rx) begin
           total_errors++;
           `uvm_error("USB_SCB_RX", "Received byte without a driven slave packet")
         end
@@ -760,6 +797,10 @@ class usb_phy_scb extends uvm_scoreboard;
       if (rx_status_tr.rx_align_err && !prev_align_err) begin
 
         rx_align_error_count++;
+        if (!expect_align_err) begin
+          total_errors++;
+          `uvm_error("USB_SCB_RX_STATUS","Unexpected rx_align_err")
+        end
 
         `uvm_info(
           "USB_SCB_RX_STATUS",
@@ -992,12 +1033,16 @@ class usb_phy_scb extends uvm_scoreboard;
   function void check_phase(uvm_phase phase);
 
     super.check_phase(phase);
+    if (offered_tx_fifo.used()!=0) begin
+      total_errors++;
+      `uvm_error("TX_SOURCE",$sformatf("%0d source bytes were never accepted",offered_tx_fifo.used()))
+    end
     if (expected_txd.size()!=0) begin
       total_errors++;
       `uvm_error("USB_SCB_TXD",$sformatf("Slave failed to decode %0d accepted TX bytes",expected_txd.size()))
     end
 
-    if (rx_expected_bytes.size() != 0 || rx_expected_lengths.size() != 0 ||
+    if (rx_expected_bytes.size() != 0 || rx_expected_lengths.size() != 0 || rx_expected_speeds.size() != 0 ||
         rx_bytes_remaining != 0) begin
       total_errors++;
       `uvm_error("USB_SCB_RX", $sformatf(

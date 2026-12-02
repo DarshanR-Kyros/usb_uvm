@@ -58,6 +58,10 @@ class usb_phy_plan_tx_patterns_test extends usb_phy_base_test;
     send_checked("cross_byte_stuff",bytes);
     bytes.delete();repeat(24) bytes.push_back(8'hff);
     send_checked("long_stuff_run",bytes);
+    if(env_cfg.speed!=HS) begin
+      bytes.delete();bytes.push_back(8'h2d);
+      send_checked("FS_LS_ignore_SOF_hint",bytes,1);
+    end
     if(env_cfg.speed==HS) begin
       bytes.delete();bytes.push_back(8'ha5);bytes.push_back(8'hff);
       send_checked("hs_sof_eop",bytes,1);

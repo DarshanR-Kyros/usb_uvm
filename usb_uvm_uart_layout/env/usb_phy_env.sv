@@ -212,6 +212,8 @@ class usb_phy_env extends uvm_env;
 
     if ((scoreboard != null) && (usb_ag != null)) begin
 
+      if (phy_ag != null && phy_ag.driver != null)
+        phy_ag.driver.offered_tx_port.connect(scoreboard.offered_tx_fifo.analysis_export);
       usb_ag.txd_rcvd_ap.connect(scoreboard.txd_fifo.analysis_export);
       usb_ag.rxd_sent_ap.connect(scoreboard.rxd_fifo.analysis_export);
 

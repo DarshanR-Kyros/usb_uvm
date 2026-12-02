@@ -29,13 +29,11 @@ class usb_phy_reset_test extends usb_phy_base_test;
     repeat (clocks) @(negedge vif.clk);
   endtask
 
-  task interrupt_rx();
+  task interrupt_rx(int which_case);
     usb_slave_packet_seq packet;
     int period;
     int waited;
     byte unsigned recovery[$];
-    if (env_cfg.speed==HS)
-      `uvm_fatal("RESET_RX","The supplied CDR does not implement HS receive")
     period=env_cfg.usb_bfm_cfg.default_bit_time_cycles;
     repeat (period*10) @(negedge vif.clk);
     // The elastic buffer withholds RxActive until PREFILL bytes arrive.
@@ -46,14 +44,29 @@ class usb_phy_reset_test extends usb_phy_base_test;
     fork
       packet.start(env.usb_ag.sequencer);
       begin
-        waited=0;
-        while (vif.RxActive!==1'b1 && waited<period*80) begin
-          @(posedge vif.clk);
-          waited++;
+        if(which_case==2) begin
+          waited=0;
+          while (vif.RxActive!==1'b1 && waited<period*80+512) begin
+            @(posedge vif.clk);
+            waited++;
+          end
+          if (vif.RxActive!==1'b1)
+            `uvm_error("RESET_RX","Buffered packet did not become active before reset")
+          else pulse_reset();
+        end else begin
+          int slot,timeout;
+          slot=(which_case==6) ? 2 :
+               (which_case==7) ? ((env_cfg.speed==HS ? 32 : 8)+16) :
+                                  ((env_cfg.speed==HS ? 32 : 8)+160);
+          for(timeout=0;timeout<period*20+512 && bus_vif.device_oe!==1'b1;timeout++)
+            @(negedge vif.clk);
+          if(bus_vif.device_oe!==1'b1)
+            `uvm_error("RESET_RX","Peer packet did not start before reset deadline")
+          else begin
+            repeat(slot*period) @(negedge vif.clk);
+            pulse_reset();
+          end
         end
-        if (vif.RxActive!==1'b1)
-          `uvm_error("RESET_RX","Buffered packet did not become active before reset")
-        else pulse_reset();
       end
     join
     @(negedge vif.clk);
@@ -64,24 +77,39 @@ class usb_phy_reset_test extends usb_phy_base_test;
     recovery.push_back(8'h2d);
     recovery.push_back(8'h00);
     env.usb_ag.send_packet(recovery);
-    for (int t=0;t<period*12 && env.scoreboard.rx_eop_count==0;t++)
+    for (int t=0;t<period*12+512 && env.scoreboard.rx_eop_count==0;t++)
       @(posedge vif.clk);
     if (env.scoreboard.rx_eop_count==0)
       `uvm_error("RESET_RX","No recovered RX packet after reset")
   endtask
 
-  task interrupt_tx();
+  task interrupt_tx(int which_case);
+    int slot, sync_length, period;
     usb_directed_tx_seq interrupted;
     usb_directed_tx_seq recovered;
+    sync_length=(env_cfg.speed==HS)?32:8;
+    period=env_cfg.usb_bfm_cfg.default_bit_time_cycles;
+    case(which_case)
+      1: slot=1;               // SYNC
+      3: slot=sync_length+3;   // fourth data symbol
+      4: slot=sync_length+8;   // trailing stuffed zero
+      default: slot=sync_length+9; // first EOP symbol
+    endcase
     interrupted=usb_directed_tx_seq::type_id::create("interrupted");
     interrupted.packet_speed=env_cfg.speed;
-    interrupted.bytes.push_back(8'hff);
+    interrupted.bytes.push_back(8'hfc);
     fork
       interrupted.start(env.phy_ag.sequencer);
       begin
-        wait (vif.tx_valid===1'b1);
-        repeat (2) @(negedge vif.clk);
-        pulse_reset();
+        int timeout;
+        for(timeout=0;timeout<period*64+512 && vif.tx_valid!==1'b1;timeout++)
+          @(negedge vif.clk);
+        if(vif.tx_valid!==1'b1)
+          `uvm_error("RESET_TX","Expected packet did not start before reset deadline")
+        else begin
+          repeat(slot*period-1) @(negedge vif.clk);
+          pulse_reset();
+        end
       end
     join
     recovered=usb_directed_tx_seq::type_id::create("recovered");
@@ -102,10 +130,11 @@ class usb_phy_reset_test extends usb_phy_base_test;
     wait (vif.rst_n===1'b1);
     case (which_case)
       0: pulse_reset();
-      1: interrupt_tx();
-      2: interrupt_rx();
-      default: `uvm_fatal("RESET","RESET_CASE must be 0, 1, or 2")
+      1,3,4,5: interrupt_tx(which_case);
+      2,6,7,8: interrupt_rx(which_case);
+      default: `uvm_fatal("RESET","RESET_CASE must be 0..8")
     endcase
+    env.coverage.sample_reset_phase(env_cfg.speed,which_case);
     phase.drop_objection(this);
   endtask
 endclass

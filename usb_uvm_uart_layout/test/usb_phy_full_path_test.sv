@@ -24,9 +24,7 @@ class usb_directed_tx_seq extends uvm_sequence #(phy_transaction);
 endclass
 
 
-// HS peer exercise at the implemented PHY boundary. The supplied CDR parks
-// at HS, so this test checks DUT TX bytes/wire and peer generated line slots,
-// direction and EOP, without expecting RxValid for peer-generated packets.
+// HS peer exercise: valid packets also publish required RX expectations.
 class usb_phy_hs_peer_test extends usb_phy_base_test;
   `uvm_component_utils(usb_phy_hs_peer_test)
   function new(string name="usb_phy_hs_peer_test", uvm_component parent=null);
@@ -88,8 +86,7 @@ class usb_phy_hs_peer_test extends usb_phy_base_test;
 endclass
 
 // Directed physical-layer regression. Run separately at USB_SPEED=0,1,2.
-// In this test HS checks DUT TX; usb_phy_hs_peer_test below also exercises
-// peer-generated HS pins. The supplied CDR intentionally disables HS RX.
+// HS RX is checked with the same independent peer and scoreboard.
 class usb_phy_full_path_test extends usb_phy_base_test;
   `uvm_component_utils(usb_phy_full_path_test)
   function new(string name="usb_phy_full_path_test", uvm_component parent=null);
@@ -137,14 +134,14 @@ class usb_phy_full_path_test extends usb_phy_base_test;
     if (env.tx_wire_checker.packets_checked != (env_cfg.speed == HS ? 4 : 3))
       `uvm_error("FULL_PATH","Missing checked TX pad packet")
 
-    if (env_cfg.speed != HS) begin
+    begin
       env.scoreboard.require_expected_rx = 1;
       // Let the analog CDR reacquire idle J after DUT transmission.
       repeat (env_cfg.usb_bfm_cfg.default_bit_time_cycles*10)
         @(posedge env_cfg.phy_cfg.vif.clk);
       pkt.delete(); pkt.push_back(8'h2d); pkt.push_back(8'hff);
       pkt.push_back(8'ha5);
-      for (int se0=1; se0<=3; se0++) begin
+      for (int se0=1; se0<=(env_cfg.speed==HS ? 1 : 3); se0++) begin
         before_count = env.scoreboard.rx_eop_count;
         send_rx(pkt,se0);
         for (int t=0; t<6000 && env.scoreboard.rx_eop_count==before_count; t++)
@@ -154,11 +151,13 @@ class usb_phy_full_path_test extends usb_phy_base_test;
         repeat (env_cfg.usb_bfm_cfg.default_bit_time_cycles*12)
           @(posedge env_cfg.phy_cfg.vif.clk);
       end
-      reset_seq = usb_slave_reset_seq::type_id::create("reset_seq");
-      reset_seq.reset_speed = env_cfg.speed;
-      reset_seq.start(env.usb_ag.sequencer);
-      if (env.scoreboard.rx_bus_reset_count == 0)
-        `uvm_error("FULL_PATH","LS/FS bus reset status was not observed")
+      if (env_cfg.speed != HS) begin
+        reset_seq = usb_slave_reset_seq::type_id::create("reset_seq");
+        reset_seq.reset_speed = env_cfg.speed;
+        reset_seq.start(env.usb_ag.sequencer);
+        if (env.scoreboard.rx_bus_reset_count == 0)
+          `uvm_error("FULL_PATH","LS/FS bus reset status was not observed")
+      end
     end
     repeat (5) @(posedge env_cfg.phy_cfg.vif.clk);
     phase.drop_objection(this);

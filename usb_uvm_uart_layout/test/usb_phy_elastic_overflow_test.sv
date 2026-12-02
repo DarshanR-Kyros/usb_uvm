@@ -15,15 +15,13 @@ class usb_phy_elastic_overflow_test extends usb_phy_base_test;
     phase.raise_objection(this);
     vif=env_cfg.phy_cfg.vif;
     wait(vif.rst_n===1'b1);
-    if (env_cfg.speed==HS)
-      `uvm_fatal("EB_OVF","The supplied CDR does not implement HS RX")
     period=env_cfg.usb_bfm_cfg.default_bit_time_cycles;
     env.scoreboard.expect_rx_error=1;
     repeat(period*10) @(posedge vif.clk);
     packet=usb_slave_packet_seq::type_id::create("overflow_packet");
     packet.packet_speed=env_cfg.speed;
     packet.score_packet=0; // The full buffer necessarily drops payload bytes.
-    repeat(24) packet.payload.push_back(8'h2d);
+    repeat(vif.eb_depth+$urandom_range(12,2)) packet.payload.push_back(8'h2d);
 
     @(negedge vif.clk);
     vif.sie_clk_gate=1'b0;
@@ -31,7 +29,7 @@ class usb_phy_elastic_overflow_test extends usb_phy_base_test;
     @(negedge vif.clk);
     vif.sie_clk_gate=1'b1;
 
-    for(int t=0;t<period*10 &&
+    for(int t=0;t<period*10+512 &&
                     env.scoreboard.rx_eb_overflow_count==0;t++)
       @(posedge vif.clk);
     if(env.scoreboard.rx_eb_overflow_count!=1 ||
@@ -50,7 +48,7 @@ class usb_phy_elastic_overflow_test extends usb_phy_base_test;
     recovery.push_back(8'h2d);
     recovery.push_back(8'h00);
     env.usb_ag.send_packet(recovery);
-    for(int t=0;t<period*15 &&
+    for(int t=0;t<period*15+512 &&
                     env.scoreboard.rx_eop_count==before_eop;t++)
       @(posedge vif.clk);
     repeat(32) @(posedge vif.clk);

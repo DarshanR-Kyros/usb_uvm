@@ -42,6 +42,10 @@ class usb_bfm_transaction extends uvm_sequence_item;
   // SEGMENT TIMING
   // ==================================================
 
+  bit timed_packet;
+  bit [1:0] timed_lines[$];
+  longint unsigned timed_durations_fs[$];
+  longint unsigned timed_phase_fs;
   int unsigned duration_cycles;
   int unsigned idle_cycles;
 
@@ -81,6 +85,10 @@ class usb_bfm_transaction extends uvm_sequence_item;
     `uvm_field_int(analog_serial, UVM_ALL_ON)
     `uvm_field_int(analog_enable, UVM_ALL_ON)
 
+    `uvm_field_int(timed_packet, UVM_ALL_ON)
+    `uvm_field_queue_int(timed_lines, UVM_ALL_ON)
+    `uvm_field_queue_int(timed_durations_fs, UVM_ALL_ON)
+    `uvm_field_int(timed_phase_fs, UVM_ALL_ON)
     `uvm_field_int(duration_cycles, UVM_ALL_ON)
     `uvm_field_int(idle_cycles, UVM_ALL_ON)
 

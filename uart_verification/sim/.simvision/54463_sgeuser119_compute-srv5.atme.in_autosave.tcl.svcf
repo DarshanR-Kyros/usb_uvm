@@ -1,0 +1,208 @@
+
+#
+# Preferences
+#
+preferences set plugin-enable-svdatabrowser-new 1
+preferences set toolbar-Standard-Console {
+  usual
+  position -pos 1
+}
+preferences set toolbar-Search-Console {
+  usual
+  position -pos 2
+}
+preferences set toolbar-Standard-WaveWindow {
+  usual
+  position -pos 1
+}
+preferences set plugin-enable-groupscope 0
+preferences set sb-display-values 1
+preferences set plugin-enable-interleaveandcompare 0
+preferences set plugin-enable-waveformfrequencyplot 0
+preferences set savedlg-simulator ppe
+
+#
+# Databases
+#
+database require uart_wave -search {
+	./uart_wave.shm/uart_wave.trn
+	/home/sgeuser119/Desktop/darshan/uart_verification/sim/uart_wave.shm/uart_wave.trn
+}
+
+#
+# Mnemonic Maps
+#
+mmap new  -reuse -name {Boolean as Logic} -radix %b -contents {{%c=FALSE -edgepriority 1 -shape low}
+{%c=TRUE -edgepriority 1 -shape high}}
+mmap new  -reuse -name {Example Map} -radix %x -contents {{%b=11???? -bgcolor orange -label REG:%x -linecolor yellow -shape bus}
+{%x=1F -bgcolor red -label ERROR -linecolor white -shape EVENT}
+{%x=2C -bgcolor red -label ERROR -linecolor white -shape EVENT}
+{%x=* -label %x -linecolor gray -shape bus}}
+
+#
+# Waveform windows
+#
+if {[catch {window new WaveWindow -name "Waveform 1" -geometry 1920x977+-1+27}] != ""} {
+    window geometry "Waveform 1" 1920x977+-1+27
+}
+window target "Waveform 1" on
+waveform using {Waveform 1}
+waveform sidebar select designbrowser
+waveform set \
+    -primarycursor TimeA \
+    -signalnames name \
+    -signalwidth 175 \
+    -units ns \
+    -valuewidth 75
+waveform baseline set -time 0
+
+set id [waveform add -signals  {
+	uart_wave::top_tb.aintf.clk
+	} ]
+set id [waveform add -signals  {
+	{uart_wave::top_tb.aintf.paddr[7:0]}
+	} ]
+set id [waveform add -signals  {
+	uart_wave::top_tb.aintf.penable
+	} ]
+set id [waveform add -signals  {
+	{uart_wave::top_tb.aintf.prdata[31:0]}
+	} ]
+set id [waveform add -signals  {
+	uart_wave::top_tb.aintf.pready
+	} ]
+set id [waveform add -signals  {
+	uart_wave::top_tb.aintf.psel
+	} ]
+set id [waveform add -signals  {
+	uart_wave::top_tb.aintf.pslverr
+	} ]
+set id [waveform add -signals  {
+	{uart_wave::top_tb.aintf.pwdata[7:0]}
+	} ]
+set id [waveform add -signals  {
+	uart_wave::top_tb.aintf.pwrite
+	} ]
+set id [waveform add -signals  {
+	uart_wave::top_tb.aintf.rst
+	} ]
+set id [waveform add -signals  {
+	uart_wave::top_tb.uintf.txd
+	} ]
+set id [waveform add -signals  {
+	{uart_wave::top_tb.dut.u_uart_top.u_tx_fifo.fifo_mem[15:0]}
+	} ]
+waveform hierarchy collapse $id
+set id [waveform add -signals  {
+	{uart_wave::top_tb.dut.u_regs.LSR[8:0]}
+	} ]
+waveform hierarchy expand $id
+set id [waveform add -signals  {
+	uart_wave::top_tb.dut.u_rx_top.core.bclk
+	} ]
+set id [waveform add -signals  {
+	uart_wave::top_tb.uintf.rxd
+	} ]
+set id [waveform add -signals  {
+	uart_wave::top_tb.dut.u_rx_top.core.rx
+	} ]
+set id [waveform add -signals  {
+	{uart_wave::top_tb.dut.u_rx_top.core.sample_cnt[4:0]}
+	} ]
+set id [waveform add -signals  {
+	uart_wave::top_tb.dut.u_rx_top.core.rst_n
+	} ]
+set id [waveform add -signals  {
+	uart_wave::top_tb.dut.u_rx_top.core.start_bit_detect
+	} ]
+set id [waveform add -signals  {
+	{uart_wave::top_tb.dut.u_rx_top.core.signal1[1:0]}
+	} ]
+set id [waveform add -signals  {
+	{uart_wave::top_tb.dut.u_rx_top.core.cnt[4:0]}
+	} ]
+set id [waveform add -signals  {
+	uart_wave::top_tb.dut.u_rx_top.core.MDR
+	} ]
+set id [waveform add -signals  {
+	uart_wave::top_tb.dut.bclk
+	} ]
+set id [waveform add -signals  {
+	uart_wave::top_tb.dut.bclk_rstn
+	} ]
+set id [waveform add -signals  {
+	uart_wave::top_tb.dut.pclk
+	} ]
+set id [waveform add -signals  {
+	uart_wave::top_tb.dut.presetn
+	} ]
+set id [waveform add -signals  {
+	uart_wave::top_tb.dut.rx_baud_clk
+	} ]
+set id [waveform add -signals  {
+	uart_wave::top_tb.dut.rx_baud_rstn
+	} ]
+set id [waveform add -signals  {
+	uart_wave::top_tb.dut.u_rx_top.core.valid_start
+	} ]
+set id [waveform add -signals  {
+	{uart_wave::top_tb.dut.u_rx_top.core.state[2:0]}
+	} ]
+set id [waveform add -signals  {
+	uart_wave::top_tb.dut.u_rx_top.core.rx
+	} ]
+set id [waveform add -signals  {
+	{uart_wave::top_tb.dut.u_rx_top.fifo.fifo_mem[15:0]}
+	} ]
+waveform hierarchy expand $id
+set id [waveform add -signals  {
+	{uart_wave::top_tb.dut.u_rx_top.fifo.fifo_mem[0]}
+	} ]
+set id [waveform add -signals  {
+	{uart_wave::top_tb.dut.u_regs.DLH_OUT[7:0]}
+	} ]
+set id [waveform add -signals  {
+	{uart_wave::top_tb.dut.u_regs.DLL_OUT[7:0]}
+	} ]
+set id [waveform add -signals  {
+	{uart_wave::top_tb.dut.u_regs.FCR_OUT[7:0]}
+	} ]
+set id [waveform add -signals  {
+	{uart_wave::top_tb.dut.u_regs.LCR_OUT[7:0]}
+	} ]
+
+waveform xview limits 7782560ns 15416710ns
+
+#
+# Waveform Window Links
+#
+
+#
+# Source Browser windows
+#
+if {[catch {window new SrcBrowser -name "Source Browser 1" -geometry 1920x977+-1+27}] != ""} {
+    window geometry "Source Browser 1" 1920x977+-1+27
+}
+window target "Source Browser 1" on
+srcbrowser using {Source Browser 1}
+srcbrowser set \
+    -primarycursor TimeA \
+    -units ns \
+    -radix default \
+    -showstrength 0 \
+    -showcallstack 0 \
+    -displayvalues 1
+
+srcbrowser show -scope top_tb.dut.u_rx_top.core -file /home/sgeuser119/Desktop/darshan/uart_verification/rtl/rx_fsm.sv -line 1
+
+srcbrowser sidebar visibility partial
+
+#
+# Console windows
+#
+console set -windowname Console
+window geometry Console 600x250+0+0
+
+#
+# Layout selection
+#

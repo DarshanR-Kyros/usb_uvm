@@ -1,0 +1,9 @@
+s1(17Sep2026:10:14:16):  xrun -sv -uvm -access +rwc -f compile_file.f +UVM_TESTNAME=uart_tx_test 
+s2(17Sep2026:10:27:44):  xrun -sv -uvm -access +rwc -f compile_file.f +UVM_TESTNAME=uart_rx_test 
+s3(17Sep2026:11:13:52):  xrun -sv -uvm -access +rwc -f compile_file.f +UVM_TESTNAME=uart_rx_test 
+s4(17Sep2026:11:21:36):  xrun -sv -uvm -access +rwc -f compile_file.f +UVM_TESTNAME=uart_rx_test 
+s5(17Sep2026:11:22:02):  xrun -sv -uvm -access +rwc -f compile_file.f +UVM_TESTNAME=uart_rx_test 
+s6(17Sep2026:11:23:44):  xrun -sv -uvm -access +rwc -f compile_file.f +UVM_TESTNAME=uart_rx_test 
+s7(17Sep2026:12:07:10):  xrun -sv -uvm -access +rwc -f compile_file.f +UVM_TESTNAME=uart_rx_test 
+s8(17Sep2026:12:08:39):  xrun -sv -uvm -access +rwc -f compile_file.f +UVM_TESTNAME=uart_rx_test 
+s9(17Sep2026:12:17:01):  xrun -sv -uvm -access +rwc -f compile_file.f +UVM_TESTNAME=uart_rx_test 

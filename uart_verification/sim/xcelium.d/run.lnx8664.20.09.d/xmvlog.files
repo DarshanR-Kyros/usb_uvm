@@ -1,0 +1,25 @@
+//
+// File created by:  xrun
+// Do not modify this file
+//
+/home/sgeuser119/Desktop/darshan/uart_verification/rtl/uart_pkg.sv
+/home/sgeuser119/Desktop/darshan/uart_verification/rtl/uart_top.sv
+/home/sgeuser119/Desktop/darshan/uart_verification/rtl/tx_top.sv
+/home/sgeuser119/Desktop/darshan/uart_verification/rtl/rx_top.sv
+/home/sgeuser119/Desktop/darshan/uart_verification/rtl/baud_gen.sv
+/home/sgeuser119/Desktop/darshan/uart_verification/rtl/tsr_controler.sv
+/home/sgeuser119/Desktop/darshan/uart_verification/rtl/thr.sv
+/home/sgeuser119/Desktop/darshan/uart_verification/rtl/mux.sv
+/home/sgeuser119/Desktop/darshan/uart_verification/rtl/ndff_sync.sv
+/home/sgeuser119/Desktop/darshan/uart_verification/rtl/ndff_sync1.sv
+/home/sgeuser119/Desktop/darshan/uart_verification/rtl/demux.sv
+/home/sgeuser119/Desktop/darshan/uart_verification/rtl/rbr.sv
+/home/sgeuser119/Desktop/darshan/uart_verification/rtl/regs.sv
+/home/sgeuser119/Desktop/darshan/uart_verification/rtl/rx_async_fifo.sv
+/home/sgeuser119/Desktop/darshan/uart_verification/rtl/rx_fsm.sv
+/home/sgeuser119/Desktop/darshan/uart_verification/rtl/tx_async_fifo.sv
+/home/sgeuser119/Desktop/darshan/uart_verification/rtl/reset_sync.sv
+/home/sgeuser119/Desktop/darshan/uart_verification/rtl/uart_if.sv
+/home/sgeuser119/Desktop/darshan/uart_verification/test_pkg/uart_test_pkg.sv
+/home/sgeuser119/Desktop/darshan/uart_verification/rtl/apb_intf.sv
+/home/sgeuser119/Desktop/darshan/uart_verification/env/top_tb.sv

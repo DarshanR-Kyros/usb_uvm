@@ -1,0 +1,22 @@
+../rtl/uart_pkg.sv
+../rtl/uart_top.sv
+../rtl/tx_top.sv
+../rtl/rx_top.sv
+../rtl/baud_gen.sv
+../rtl/tsr_controler.sv
+../rtl/thr.sv
+ ../rtl/mux.sv
+../rtl/ndff_sync.sv
+../rtl/ndff_sync1.sv
+ ../rtl/demux.sv
+../rtl/rbr.sv
+../rtl/regs.sv
+../rtl/rx_async_fifo.sv
+../rtl/rx_fsm.sv
+../rtl/tx_async_fifo.sv
+../rtl/reset_sync.sv
+// ../rtl/uart_assertions.sv
+../rtl/uart_if.sv
+../test_pkg/uart_test_pkg.sv
+../rtl/apb_intf.sv
+../env/top_tb.sv

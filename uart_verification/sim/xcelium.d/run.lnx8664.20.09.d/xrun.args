@@ -1,0 +1,11 @@
+//
+// File created by:  xrun
+// Do not modify this file
+//
+-sv
+-uvm
+-access
++rwc
+-f
+compile_file.f
++UVM_TESTNAME=uart_rx_test

@@ -1,3 +1,7 @@
+# Historical status for earlier RTL
+
+For the latest HS-capable RTL and current status, see LATEST_RTL_INTEGRATION.md.
+
 # Current implementation and blockers
 
 This file supersedes earlier progress summaries in this directory. The original updated test plan contains 33 numbered rows. No SystemVerilog/UVM compilation or simulation has been performed for this update.

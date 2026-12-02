@@ -147,3 +147,8 @@ usb_phy_eb_end_collision_test	2	1	0
 usb_phy_rx_partial_positions_test	0	1	0
 usb_phy_rx_partial_positions_test	1	1	0
 usb_phy_rx_partial_positions_test	2	1	0
+usb_phy_fault_test	2	1	0
+usb_phy_fault_test	2	2	0
+usb_phy_fault_test	2	3	0
+usb_phy_fault_test	2	4	0
+usb_phy_rx_reset_boundary_test	2	1	0

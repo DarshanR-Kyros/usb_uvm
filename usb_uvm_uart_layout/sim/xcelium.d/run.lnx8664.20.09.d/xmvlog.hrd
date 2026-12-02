@@ -4,7 +4,13 @@
 //
 -sv
 -INCDIR
-../rtl
+../rtl/phy_top
+-INCDIR
+../rtl/phy_rx
+-INCDIR
+../rtl/phy_tx
+-INCDIR
+../interfaces
 -INCDIR
 ../apb_agent
 -INCDIR

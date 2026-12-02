@@ -1,5 +1,5 @@
 // A transmitted DUT packet followed by an external USB device response.
-// Run at USB_SPEED=0 (LS) or USB_SPEED=1 (FS); HS RX is not implemented.
+// Run at USB_SPEED=0 (LS), 1 (FS) or 2 (HS).
 class usb_phy_slave_turnaround_test extends usb_phy_base_test;
   `uvm_component_utils(usb_phy_slave_turnaround_test)
 

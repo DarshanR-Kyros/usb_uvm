@@ -10,11 +10,14 @@ class usb_phy_fault_test extends usb_phy_base_test;
     int period;
     phase.raise_objection(this);
     wait (env_cfg.phy_cfg.vif.rst_n === 1'b1);
-    if (env_cfg.speed == HS)
-      `uvm_fatal("FAULT","HS receive is absent from supplied CDR")
     if (!$value$plusargs("USB_FAULT=%d",mode)) mode=1;
     if (!(mode inside {1,2,3,4}))
       `uvm_fatal("FAULT","USB_FAULT must be 1, 2, 3 or 4")
+    if(env_cfg.speed==HS) begin
+      run_hs_fault(mode);
+      phase.drop_objection(this);
+      return;
+    end
     env.scoreboard.expect_rx_error=(mode==1 || mode==2);
     env.scoreboard.expect_line_err=(mode==1);
     env.scoreboard.expect_stuff_err=(mode==2);
@@ -57,6 +60,60 @@ class usb_phy_fault_test extends usb_phy_base_test;
     repeat (env_cfg.usb_bfm_cfg.default_bit_time_cycles*8)
       @(posedge env_cfg.phy_cfg.vif.clk);
     phase.drop_objection(this);
+  endtask
+
+  // HS uses a stuff violation as packet termination. HS SE0 is idle.
+  task run_hs_fault(int mode);
+    usb_slave_packet_seq pkt;
+    usb_slave_line_state_seq idle;
+    byte unsigned clean[$];
+    virtual usb_phy_if #(8) vif=env_cfg.phy_cfg.vif;
+    int old_eop,old_bytes,old_line,old_sync,old_stuff,old_reset;
+    repeat(88) @(posedge vif.clk);
+    old_eop=env.scoreboard.rx_eop_count;
+    old_bytes=env.scoreboard.rx_byte_count;
+    old_line=env.scoreboard.rx_line_error_count;
+    old_sync=env.scoreboard.rx_sync_error_count;
+    old_stuff=env.scoreboard.rx_stuff_error_count;
+    old_reset=env.scoreboard.rx_bus_reset_count;
+    env.scoreboard.expect_line_err=(mode==1);
+    env.scoreboard.expect_rx_error=(mode==1);
+    env.scoreboard.expect_sync_err=(mode==4);
+    env.scoreboard.require_expected_rx=0;
+    if(mode==3) begin
+      idle=usb_slave_line_state_seq::type_id::create("hs_idle");
+      idle.packet_speed=HS;idle.requested_state=2'b00;idle.hold_clocks=1600;
+      idle.start(env.usb_ag.sequencer);
+      repeat(32) @(posedge vif.clk);
+      if(env.scoreboard.rx_bus_reset_count!=old_reset || vif.rx_bus_reset!==1'b0)
+        `uvm_error("FAULT_HS","HS idle SE0 incorrectly asserted LS/FS bus reset")
+    end else begin
+      pkt=usb_slave_packet_seq::type_id::create("hs_fault");
+      pkt.packet_speed=HS;pkt.score_packet=0;
+      pkt.payload.push_back(8'h00);pkt.payload.push_back(8'hff);pkt.payload.push_back(8'h00);
+      pkt.inject_se1=(mode==1);pkt.inject_se1_after_byte=0;
+      pkt.omit_stuffed_zero=(mode==2);pkt.omit_stuff_after_byte=1;
+      pkt.sync_alt_symbols=(mode==4) ? 5 : 0;
+      pkt.start(env.usb_ag.sequencer);
+      repeat(512) @(posedge vif.clk);
+      if(mode==1 && env.scoreboard.rx_line_error_count!=old_line+1)
+        `uvm_error("FAULT_HS","SE1 did not raise the required line-error indication")
+      if(mode==2 && (env.scoreboard.rx_eop_count!=old_eop+1 ||
+                     env.scoreboard.rx_stuff_error_count!=old_stuff))
+        `uvm_error("FAULT_HS","HS stuffing violation did not terminate the packet cleanly")
+      if(mode==4 && env.scoreboard.rx_sync_error_count!=old_sync+1)
+        `uvm_error("FAULT_HS","Malformed HS SYNC did not raise sync error")
+    end
+    repeat(88) @(posedge vif.clk);
+    env.scoreboard.expect_line_err=0;env.scoreboard.expect_rx_error=0;
+    env.scoreboard.expect_sync_err=0;env.scoreboard.require_expected_rx=1;
+    old_eop=env.scoreboard.rx_eop_count;old_bytes=env.scoreboard.rx_byte_count;
+    clean.push_back(8'h2d);clean.push_back(8'ha5);
+    env.usb_ag.send_packet(clean);
+    for(int t=0;t<512 && env.scoreboard.rx_eop_count==old_eop;t++) @(posedge vif.clk);
+    if(env.scoreboard.rx_eop_count!=old_eop+1 ||
+       env.scoreboard.rx_byte_count!=old_bytes+clean.size())
+      `uvm_error("FAULT_HS","Clean HS packet failed after fault/idle")
   endtask
 
   // FAULT=2: clean, faulty, clean, faulty, clean packets.

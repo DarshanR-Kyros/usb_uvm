@@ -7,3 +7,4 @@ PHY-33	SIE source RTL for structural valid/ready dependency
 PHY-29	Complete list of project-supported CLK_HZ values
 PHY-31	Architecture ownership and any additional bounds for earliest and same-direction gaps
 PHY-34	Architecture limits for SIE-accept-to-SYNC and last-byte-to-EOP latency
+PHY-05	CDR receiver-enable input and lock/loss indication are absent from the latest top

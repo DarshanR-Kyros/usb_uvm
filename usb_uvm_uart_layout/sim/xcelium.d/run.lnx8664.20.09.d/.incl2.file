@@ -92,10 +92,10 @@
 /home/sgeuser119/Desktop/darshan/usb_phy_simulation/usb_phy_updated/usb_uvm/usb_uvm_uart_layout/test/usb_phy_underrun_test.sv
 ../test/usb_phy_sie_violation_test.sv
 /home/sgeuser119/Desktop/darshan/usb_phy_simulation/usb_phy_updated/usb_uvm/usb_uvm_uart_layout/test/usb_phy_sie_violation_test.sv
-../test/usb_phy_cdr_test.sv
-/home/sgeuser119/Desktop/darshan/usb_phy_simulation/usb_phy_updated/usb_uvm/usb_uvm_uart_layout/test/usb_phy_cdr_test.sv
 ../test/usb_phy_cdr_plan_test.sv
 /home/sgeuser119/Desktop/darshan/usb_phy_simulation/usb_phy_updated/usb_uvm/usb_uvm_uart_layout/test/usb_phy_cdr_plan_test.sv
+../test/usb_phy_cdr_test.sv
+/home/sgeuser119/Desktop/darshan/usb_phy_simulation/usb_phy_updated/usb_uvm/usb_uvm_uart_layout/test/usb_phy_cdr_test.sv
 ../test/usb_phy_cdr_random_timing_test.sv
 /home/sgeuser119/Desktop/darshan/usb_phy_simulation/usb_phy_updated/usb_uvm/usb_uvm_uart_layout/test/usb_phy_cdr_random_timing_test.sv
 ../test/usb_phy_hs_timing_edges_test.sv

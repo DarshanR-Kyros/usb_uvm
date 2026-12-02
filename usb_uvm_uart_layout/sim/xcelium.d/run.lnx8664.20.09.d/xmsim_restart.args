@@ -11,7 +11,10 @@
 +FAULT_ITERATIONS=12
 +MIN_TX_GAP_BITS=-1
 +UVM_VERBOSITY=UVM_MEDIUM
-+incdir+../rtl
++incdir+../rtl/phy_top
++incdir+../rtl/phy_rx
++incdir+../rtl/phy_tx
++incdir+../interfaces
 +incdir+../apb_agent
 +incdir+../serial_agent
 +incdir+../env
@@ -21,7 +24,7 @@
 /tools/cadence_march2021/XCELIUM2009/tools/methodology/UVM/CDNS-1.1d
 -sv_lib
 /tools/cadence_march2021/XCELIUM2009/tools/methodology/UVM/CDNS-1.1d/additions/sv/lib/64bit/libuvmpli.so
-+UVM_TESTNAME=usb_phy_rx_directed_test
++UVM_TESTNAME=usb_phy_random_path_test
 -MESSAGES
 -svseed
 1
@@ -31,9 +34,9 @@
 -SV_LIB
 /tools/cadence_march2021/XCELIUM2009/tools/methodology/UVM/CDNS-1.1d/additions/sv/lib/64bit/libuvmdpi.so
 +EMGRLOG
-logs/usb_phy_rx_directed_test_speed1_fault1_reset0_seed1.log
+logs/usb_phy_random_path_test_speed1_fault1_reset0_seed1.log
 -XLSTIME
-1796240390
+1796246092
 -XLKEEP
 -XLMODE
 ./xcelium.d/run.lnx8664.20.09.d
@@ -47,4 +50,4 @@ xrun
 -XLVERSION
 "TOOL:	xrun(64)	20.09-s009"
 -XLNAME
-./xcelium.d/run.lnx8664.20.09.d/compute-srv5.atme.in_87619
+./xcelium.d/run.lnx8664.20.09.d/compute-srv5.atme.in_30836

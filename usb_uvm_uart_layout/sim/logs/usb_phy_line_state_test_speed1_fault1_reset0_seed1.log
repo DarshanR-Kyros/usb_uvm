@@ -1,0 +1,622 @@
+xrun(64): 20.09-s009: (c) Copyright 1995-2021 Cadence Design Systems, Inc.
+TOOL:	xrun(64)	20.09-s009: Started on Dec 03, 2026 at 02:16:31 IST
+xrun
+	-defparam top_tb.EB_DEPTH=16
+	-defparam top_tb.EB_PREFILL=2
+	-defparam top_tb.SIE_PHASE=0
+	-64bit
+	-uvm
+	-sv
+	-access +rwc
+	-f filelist.f
+		+incdir+../rtl/phy_top
+		+incdir+../rtl/phy_rx
+		+incdir+../rtl/phy_tx
+		+incdir+../interfaces
+		+incdir+../apb_agent
+		+incdir+../serial_agent
+		+incdir+../env
+		+incdir+../test
+		+incdir+../test_pkg
+		../rtl/phy_top/pkg.sv
+		../rtl/phy_top/usb_clk_div.sv
+		../rtl/phy_tx/bit_enable.sv
+		../rtl/phy_tx/piso.sv
+		../rtl/phy_tx/bit_stuffer.sv
+		../rtl/phy_tx/nrzi_encoder.sv
+		../rtl/phy_tx/tx_data_line_state_converter.sv
+		../rtl/phy_tx/eop.sv
+		../rtl/phy_tx/tx_phy_mux.sv
+		../rtl/phy_top/phy_tx_top.sv
+		../rtl/phy_rx/line_state_detector.sv
+		../rtl/phy_rx/bus_reset.sv
+		../rtl/phy_rx/rx_ctrl.sv
+		../rtl/phy_rx/sync_eop_detector.sv
+		../rtl/phy_rx/nrzi_decoder.sv
+		../rtl/phy_rx/bit_unstuffer.sv
+		../rtl/phy_rx/sipo.sv
+		../rtl/phy_rx/usb_elbuffer.sv
+		../rtl/phy_top/phy_rx_top.sv
+		../rtl/phy_rx/sync_deglitch.sv
+		../rtl/phy_rx/err.sv
+		../rtl/phy_rx/phase_acc.sv
+		../rtl/phy_rx/over.sv
+		../rtl/phy_rx/ls_fs_top.sv
+		../rtl/phy_rx/hs.sv
+		../rtl/phy_top/top_ls_fs_hs.sv
+		../rtl/phy_top/phy_top.sv
+		../interfaces/usb_phy_if.sv
+		../interfaces/usb_bus_if.sv
+		../env/usb_phy_top_assertions.sv
+		../env/usb_phy_turnaround_spec_checker.sv
+		../env/usb_phy_eb_checker.sv
+		../test_pkg/usb_phy_tb_pkg.sv
+		../env/top_tb.sv
+	-top top_tb
+	+UVM_TESTNAME=usb_phy_line_state_test
+	+USB_SPEED=1
+	+USB_FAULT=1
+	+RESET_CASE=0
+	+RANDOM_PACKETS=500
+	+FAULT_ITERATIONS=12
+	+MIN_TX_GAP_BITS=-1
+	+UVM_VERBOSITY=UVM_MEDIUM
+	-seed 1
+	-l logs/usb_phy_line_state_test_speed1_fault1_reset0_seed1.log
+
+   User defined plus("+") options:
+	+USB_SPEED=1
+	+USB_FAULT=1
+	+RESET_CASE=0
+	+RANDOM_PACKETS=500
+	+FAULT_ITERATIONS=12
+	+MIN_TX_GAP_BITS=-1
+	+UVM_VERBOSITY=UVM_MEDIUM
+
+Loading snapshot worklib.top_tb:sv .................... Done
+SVSEED set from command line: 1
+xmsim: *W,RNDXCELON: A newer version of the SystemVerilog constraint solver is being used which has better support for array-solving, new solve-order mechanism, and seed stability enhancements..
+xmsim: *W,DSEM2009: This SystemVerilog design is simulated as per IEEE 1800-2009 SystemVerilog simulation semantics. Use -disable_sem2009 option for turning off SV 2009 simulation semantics.
+xcelium> source /tools/cadence_march2021/XCELIUM2009/tools/xcelium/files/xmsimrc
+xcelium> source /tools/cadence_march2021/XCELIUM2009/tools/methodology/UVM/CDNS-1.1d/additions/sv/files/tcl/uvm_sim.tcl
+xcelium> run
+----------------------------------------------------------------
+CDNS-UVM-1.1d (20.09-s009)
+(C) 2007-2013 Mentor Graphics Corporation
+(C) 2007-2013 Cadence Design Systems, Inc.
+(C) 2006-2013 Synopsys, Inc.
+(C) 2011-2013 Cypress Semiconductor Corp.
+----------------------------------------------------------------
+
+  ***********       IMPORTANT RELEASE NOTES         ************
+
+  You are using a version of the UVM library that has been compiled
+  with `UVM_NO_DEPRECATED undefined.
+  See http://www.eda.org/svdb/view.php?id=3313 for more details.
+
+  You are using a version of the UVM library that has been compiled
+  with `UVM_OBJECT_MUST_HAVE_CONSTRUCTOR undefined.
+  See http://www.eda.org/svdb/view.php?id=3770 for more details.
+
+      (Specify +UVM_NO_RELNOTES to turn off this notice)
+
+UVM_INFO ../serial_agent/usb_bfm_agent_config.sv(113) @ 0: reporter [USB_BFM_CFG] USB speed configured: speed=1 bit_time_cycles=40
+UVM_INFO ../serial_agent/usb_bfm_agent_config.sv(113) @ 0: reporter [USB_BFM_CFG] USB speed configured: speed=1 bit_time_cycles=40
+UVM_INFO ../env/usb_phy_env_config.sv(149) @ 0: reporter [USB_PHY_ENV_CFG] Common USB speed updated to 1
+UVM_INFO ../env/usb_phy_env_config.sv(249) @ 0: reporter [USB_PHY_ENV_CFG] Environment configuration validation completed
+
+==============================================
+         USB PHY UVM CONFIGURATION
+==============================================
+[TB_TOP] USB SPEED : FULL SPEED
+[TB_TOP] USB_SPEED argument : 1
+[TB_TOP] PHY agent enabled   : 1
+[TB_TOP] USB BFM enabled     : 1
+[TB_TOP] Scoreboard enabled  : 1
+==============================================
+
+[TB_TOP] Calling run_test at time 0
+UVM_INFO @ 0: reporter [RNTST] Running test usb_phy_line_state_test...
+UVM_INFO ../test/usb_phy_base_test.sv(87) @ 0: uvm_test_top [BASE_TEST] USB PHY base test build phase completed.
+UVM_INFO ../env/usb_phy_env_config.sv(249) @ 0: reporter [USB_PHY_ENV_CFG] Environment configuration validation completed
+UVM_INFO ../env/usb_phy_env_config.sv(264) @ 0: reporter [USB_PHY_ENV_CFG] ----------------------------------------
+UVM_INFO ../env/usb_phy_env_config.sv(273) @ 0: reporter [USB_PHY_ENV_CFG] Environment          : USB_PHY_ENV
+UVM_INFO ../env/usb_phy_env_config.sv(282) @ 0: reporter [USB_PHY_ENV_CFG] USB Speed            : 1
+UVM_INFO ../env/usb_phy_env_config.sv(291) @ 0: reporter [USB_PHY_ENV_CFG] PHY Agent Enabled    : 1
+UVM_INFO ../env/usb_phy_env_config.sv(300) @ 0: reporter [USB_PHY_ENV_CFG] USB BFM Enabled      : 1
+UVM_INFO ../env/usb_phy_env_config.sv(309) @ 0: reporter [USB_PHY_ENV_CFG] Scoreboard Enabled   : 1
+UVM_INFO ../env/usb_phy_env_config.sv(315) @ 0: reporter [USB_PHY_ENV_CFG] ----------------------------------------
+UVM_INFO ../apb_agent/phy_agent.sv(135) @ 0: uvm_test_top.env.phy_ag [PHY_AGENT] Build completed: MODE= ACTIVE DRIVER=1 MONITOR=1 SPEED=1
+UVM_INFO ../apb_agent/phy_sequencer.sv(20) @ 0: uvm_test_top.env.phy_ag.sequencer [PHY_SEQUENCER] PHY sequencer build phase completed
+UVM_INFO ../serial_agent/usb_bfm_agent.sv(146) @ 0: uvm_test_top.env.usb_ag [USB_BFM_AGENT] Build completed: MODE= ACTIVE DRIVER=1 SEQUENCER=1 MONITOR=1 SPEED=1
+UVM_INFO ../serial_agent/usb_bfm_monitor.sv(119) @ 0: uvm_test_top.env.usb_ag.monitor [USB_BFM_MON] USB BFM monitor build completed
+UVM_INFO ../apb_agent/phy_agent.sv(159) @ 0: uvm_test_top.env.phy_ag [PHY_AGENT] Driver connected to sequencer
+UVM_INFO ../apb_agent/phy_agent.sv(194) @ 0: uvm_test_top.env.phy_ag [PHY_AGENT] Connect phase completed
+UVM_INFO ../serial_agent/usb_bfm_agent.sv(170) @ 0: uvm_test_top.env.usb_ag [USB_BFM_AGENT] USB BFM driver connected to sequencer
+UVM_INFO ../serial_agent/usb_bfm_agent.sv(205) @ 0: uvm_test_top.env.usb_ag [USB_BFM_AGENT] Connect phase completed
+UVM_INFO ../env/usb_phy_env.sv(193) @ 0: uvm_test_top.env [USB_PHY_ENV] PHY TX, RX and RX status connections completed
+UVM_INFO ../env/usb_phy_env.sv(235) @ 0: uvm_test_top.env [USB_PHY_ENV] USB BFM bus monitor connection completed
+UVM_INFO ../env/usb_phy_env.sv(255) @ 0: uvm_test_top.env [USB_PHY_ENV] Environment connect phase completed
+UVM_INFO ../test/usb_phy_base_test.sv(103) @ 0: uvm_test_top [BASE_TEST] USB PHY base test connect phase completed.
+UVM_INFO ../apb_agent/phy_agent.sv(213) @ 0: uvm_test_top.env.phy_ag [PHY_AGENT] PHY agent hierarchy
+----------------------------------------------------------------
+Name                         Type                    Size  Value
+----------------------------------------------------------------
+phy_ag                       phy_agent               -     @3141
+  driver                     phy_driver              -     @4240
+    offered_tx_port          uvm_analysis_port       -     @4388
+    rsp_port                 uvm_analysis_port       -     @4339
+    seq_item_port            uvm_seq_item_pull_port  -     @4290
+  monitor                    phy_monitor             -     @3420
+    analysis_port            uvm_analysis_port       -     @3469
+    rx_analysis_port         uvm_analysis_port       -     @3518
+    rx_status_analysis_port  uvm_analysis_port       -     @3567
+  sequencer                  phy_sequencer           -     @3603
+    rsp_export               uvm_analysis_export     -     @3661
+    seq_item_export          uvm_seq_item_pull_imp   -     @4209
+    arbitration_queue        array                   0     -    
+    lock_queue               array                   0     -    
+    num_last_reqs            integral                32    'd1  
+    num_last_rsps            integral                32    'd1  
+----------------------------------------------------------------
+UVM_INFO ../serial_agent/usb_bfm_agent.sv(224) @ 0: uvm_test_top.env.usb_ag [USB_BFM_AGENT] USB BFM agent hierarchy
+--------------------------------------------------------------
+Name                   Type                        Size  Value
+--------------------------------------------------------------
+usb_ag                 usb_slave_model             -     @3181
+  decoded_txd_fifo     uvm_tlm_analysis_fifo #(T)  -     @7589
+    analysis_export    uvm_analysis_imp            -     @7829
+    get_ap             uvm_analysis_port           -     @7780
+    get_peek_export    uvm_get_peek_imp            -     @7684
+    put_ap             uvm_analysis_port           -     @7732
+    put_export         uvm_put_imp                 -     @7636
+  driven_rxd_fifo      uvm_tlm_analysis_fifo #(T)  -     @7859
+    analysis_export    uvm_analysis_imp            -     @8100
+    get_ap             uvm_analysis_port           -     @8051
+    get_peek_export    uvm_get_peek_imp            -     @7955
+    put_ap             uvm_analysis_port           -     @8003
+    put_export         uvm_put_imp                 -     @7907
+  driver               usb_bfm_driver              -     @7407
+    expected_rx_port   uvm_analysis_port           -     @7555
+    rsp_port           uvm_analysis_port           -     @7506
+    seq_item_port      uvm_seq_item_pull_port      -     @7457
+  monitor              usb_bfm_monitor             -     @6690
+    analysis_port      uvm_analysis_port           -     @6739
+  rxd_sent_ap          uvm_analysis_port           -     @3281
+  sequencer            usb_bfm_sequencer           -     @6775
+    rsp_export         uvm_analysis_export         -     @6832
+    seq_item_export    uvm_seq_item_pull_imp       -     @7376
+    arbitration_queue  array                       0     -    
+    lock_queue         array                       0     -    
+    num_last_reqs      integral                    32    'd1  
+    num_last_rsps      integral                    32    'd1  
+  tx_wire_checker      usb_tx_wire_checker         -     @8139
+    txd_rcvd_ap        uvm_analysis_port           -     @8190
+  txd_rcvd_ap          uvm_analysis_port           -     @3230
+--------------------------------------------------------------
+UVM_INFO ../env/usb_phy_env.sv(274) @ 0: uvm_test_top.env [USB_PHY_ENV] USB PHY UVM environment hierarchy
+UVM_INFO @ 0: reporter [UVMTOP] UVM testbench topology:
+------------------------------------------------------------------------
+Name                             Type                        Size  Value
+------------------------------------------------------------------------
+uvm_test_top                     usb_phy_line_state_test     -     @3004
+  env                            usb_phy_env                 -     @3073
+    coverage                     usb_phy_coverage            -     @3364
+    phy_ag                       phy_agent                   -     @3141
+      driver                     phy_driver                  -     @4240
+        offered_tx_port          uvm_analysis_port           -     @4388
+        rsp_port                 uvm_analysis_port           -     @4339
+        seq_item_port            uvm_seq_item_pull_port      -     @4290
+      monitor                    phy_monitor                 -     @3420
+        analysis_port            uvm_analysis_port           -     @3469
+        rx_analysis_port         uvm_analysis_port           -     @3518
+        rx_status_analysis_port  uvm_analysis_port           -     @3567
+      sequencer                  phy_sequencer               -     @3603
+        rsp_export               uvm_analysis_export         -     @3661
+        seq_item_export          uvm_seq_item_pull_imp       -     @4209
+        arbitration_queue        array                       0     -    
+        lock_queue               array                       0     -    
+        num_last_reqs            integral                    32    'd1  
+        num_last_rsps            integral                    32    'd1  
+    scoreboard                   usb_phy_scb                 -     @3323
+      bus_fifo                   uvm_tlm_analysis_fifo #(T)  -     @6082
+        analysis_export          uvm_analysis_imp            -     @6330
+        get_ap                   uvm_analysis_port           -     @6280
+        get_peek_export          uvm_get_peek_imp            -     @6182
+        put_ap                   uvm_analysis_port           -     @6231
+        put_export               uvm_put_imp                 -     @6131
+      expected_rx_fifo           uvm_tlm_analysis_fifo #(T)  -     @6360
+        analysis_export          uvm_analysis_imp            -     @6601
+        get_ap                   uvm_analysis_port           -     @6552
+        get_peek_export          uvm_get_peek_imp            -     @6456
+        put_ap                   uvm_analysis_port           -     @6504
+        put_export               uvm_put_imp                 -     @6408
+      offered_tx_fifo            uvm_tlm_analysis_fifo #(T)  -     @4455
+        analysis_export          uvm_analysis_imp            -     @4697
+        get_ap                   uvm_analysis_port           -     @4647
+        get_peek_export          uvm_get_peek_imp            -     @4551
+        put_ap                   uvm_analysis_port           -     @4599
+        put_export               uvm_put_imp                 -     @4503
+      phy_fifo                   uvm_tlm_analysis_fifo #(T)  -     @4727
+        analysis_export          uvm_analysis_imp            -     @4968
+        get_ap                   uvm_analysis_port           -     @4919
+        get_peek_export          uvm_get_peek_imp            -     @4823
+        put_ap                   uvm_analysis_port           -     @4871
+        put_export               uvm_put_imp                 -     @4775
+      rx_fifo                    uvm_tlm_analysis_fifo #(T)  -     @5540
+        analysis_export          uvm_analysis_imp            -     @5781
+        get_ap                   uvm_analysis_port           -     @5732
+        get_peek_export          uvm_get_peek_imp            -     @5636
+        put_ap                   uvm_analysis_port           -     @5684
+        put_export               uvm_put_imp                 -     @5588
+      rx_status_fifo             uvm_tlm_analysis_fifo #(T)  -     @5811
+        analysis_export          uvm_analysis_imp            -     @6052
+        get_ap                   uvm_analysis_port           -     @6003
+        get_peek_export          uvm_get_peek_imp            -     @5907
+        put_ap                   uvm_analysis_port           -     @5955
+        put_export               uvm_put_imp                 -     @5859
+      rxd_fifo                   uvm_tlm_analysis_fifo #(T)  -     @5269
+        analysis_export          uvm_analysis_imp            -     @5510
+        get_ap                   uvm_analysis_port           -     @5461
+        get_peek_export          uvm_get_peek_imp            -     @5365
+        put_ap                   uvm_analysis_port           -     @5413
+        put_export               uvm_put_imp                 -     @5317
+      txd_fifo                   uvm_tlm_analysis_fifo #(T)  -     @4998
+        analysis_export          uvm_analysis_imp            -     @5239
+        get_ap                   uvm_analysis_port           -     @5190
+        get_peek_export          uvm_get_peek_imp            -     @5094
+        put_ap                   uvm_analysis_port           -     @5142
+        put_export               uvm_put_imp                 -     @5046
+    usb_ag                       usb_slave_model             -     @3181
+      decoded_txd_fifo           uvm_tlm_analysis_fifo #(T)  -     @7589
+        analysis_export          uvm_analysis_imp            -     @7829
+        get_ap                   uvm_analysis_port           -     @7780
+        get_peek_export          uvm_get_peek_imp            -     @7684
+        put_ap                   uvm_analysis_port           -     @7732
+        put_export               uvm_put_imp                 -     @7636
+      driven_rxd_fifo            uvm_tlm_analysis_fifo #(T)  -     @7859
+        analysis_export          uvm_analysis_imp            -     @8100
+        get_ap                   uvm_analysis_port           -     @8051
+        get_peek_export          uvm_get_peek_imp            -     @7955
+        put_ap                   uvm_analysis_port           -     @8003
+        put_export               uvm_put_imp                 -     @7907
+      driver                     usb_bfm_driver              -     @7407
+        expected_rx_port         uvm_analysis_port           -     @7555
+        rsp_port                 uvm_analysis_port           -     @7506
+        seq_item_port            uvm_seq_item_pull_port      -     @7457
+      monitor                    usb_bfm_monitor             -     @6690
+        analysis_port            uvm_analysis_port           -     @6739
+      rxd_sent_ap                uvm_analysis_port           -     @3281
+      sequencer                  usb_bfm_sequencer           -     @6775
+        rsp_export               uvm_analysis_export         -     @6832
+        seq_item_export          uvm_seq_item_pull_imp       -     @7376
+        arbitration_queue        array                       0     -    
+        lock_queue               array                       0     -    
+        num_last_reqs            integral                    32    'd1  
+        num_last_rsps            integral                    32    'd1  
+      tx_wire_checker            usb_tx_wire_checker         -     @8139
+        txd_rcvd_ap              uvm_analysis_port           -     @8190
+      txd_rcvd_ap                uvm_analysis_port           -     @3230
+------------------------------------------------------------------------
+
+UVM_INFO ../test/usb_phy_base_test.sv(121) @ 0: uvm_test_top [BASE_TEST] Printing USB PHY UVM testbench topology.
+UVM_INFO @ 0: reporter [UVMTOP] UVM testbench topology:
+------------------------------------------------------------------------
+Name                             Type                        Size  Value
+------------------------------------------------------------------------
+uvm_test_top                     usb_phy_line_state_test     -     @3004
+  env                            usb_phy_env                 -     @3073
+    coverage                     usb_phy_coverage            -     @3364
+    phy_ag                       phy_agent                   -     @3141
+      driver                     phy_driver                  -     @4240
+        offered_tx_port          uvm_analysis_port           -     @4388
+        rsp_port                 uvm_analysis_port           -     @4339
+        seq_item_port            uvm_seq_item_pull_port      -     @4290
+      monitor                    phy_monitor                 -     @3420
+        analysis_port            uvm_analysis_port           -     @3469
+        rx_analysis_port         uvm_analysis_port           -     @3518
+        rx_status_analysis_port  uvm_analysis_port           -     @3567
+      sequencer                  phy_sequencer               -     @3603
+        rsp_export               uvm_analysis_export         -     @3661
+        seq_item_export          uvm_seq_item_pull_imp       -     @4209
+        arbitration_queue        array                       0     -    
+        lock_queue               array                       0     -    
+        num_last_reqs            integral                    32    'd1  
+        num_last_rsps            integral                    32    'd1  
+    scoreboard                   usb_phy_scb                 -     @3323
+      bus_fifo                   uvm_tlm_analysis_fifo #(T)  -     @6082
+        analysis_export          uvm_analysis_imp            -     @6330
+        get_ap                   uvm_analysis_port           -     @6280
+        get_peek_export          uvm_get_peek_imp            -     @6182
+        put_ap                   uvm_analysis_port           -     @6231
+        put_export               uvm_put_imp                 -     @6131
+      expected_rx_fifo           uvm_tlm_analysis_fifo #(T)  -     @6360
+        analysis_export          uvm_analysis_imp            -     @6601
+        get_ap                   uvm_analysis_port           -     @6552
+        get_peek_export          uvm_get_peek_imp            -     @6456
+        put_ap                   uvm_analysis_port           -     @6504
+        put_export               uvm_put_imp                 -     @6408
+      offered_tx_fifo            uvm_tlm_analysis_fifo #(T)  -     @4455
+        analysis_export          uvm_analysis_imp            -     @4697
+        get_ap                   uvm_analysis_port           -     @4647
+        get_peek_export          uvm_get_peek_imp            -     @4551
+        put_ap                   uvm_analysis_port           -     @4599
+        put_export               uvm_put_imp                 -     @4503
+      phy_fifo                   uvm_tlm_analysis_fifo #(T)  -     @4727
+        analysis_export          uvm_analysis_imp            -     @4968
+        get_ap                   uvm_analysis_port           -     @4919
+        get_peek_export          uvm_get_peek_imp            -     @4823
+        put_ap                   uvm_analysis_port           -     @4871
+        put_export               uvm_put_imp                 -     @4775
+      rx_fifo                    uvm_tlm_analysis_fifo #(T)  -     @5540
+        analysis_export          uvm_analysis_imp            -     @5781
+        get_ap                   uvm_analysis_port           -     @5732
+        get_peek_export          uvm_get_peek_imp            -     @5636
+        put_ap                   uvm_analysis_port           -     @5684
+        put_export               uvm_put_imp                 -     @5588
+      rx_status_fifo             uvm_tlm_analysis_fifo #(T)  -     @5811
+        analysis_export          uvm_analysis_imp            -     @6052
+        get_ap                   uvm_analysis_port           -     @6003
+        get_peek_export          uvm_get_peek_imp            -     @5907
+        put_ap                   uvm_analysis_port           -     @5955
+        put_export               uvm_put_imp                 -     @5859
+      rxd_fifo                   uvm_tlm_analysis_fifo #(T)  -     @5269
+        analysis_export          uvm_analysis_imp            -     @5510
+        get_ap                   uvm_analysis_port           -     @5461
+        get_peek_export          uvm_get_peek_imp            -     @5365
+        put_ap                   uvm_analysis_port           -     @5413
+        put_export               uvm_put_imp                 -     @5317
+      txd_fifo                   uvm_tlm_analysis_fifo #(T)  -     @4998
+        analysis_export          uvm_analysis_imp            -     @5239
+        get_ap                   uvm_analysis_port           -     @5190
+        get_peek_export          uvm_get_peek_imp            -     @5094
+        put_ap                   uvm_analysis_port           -     @5142
+        put_export               uvm_put_imp                 -     @5046
+    usb_ag                       usb_slave_model             -     @3181
+      decoded_txd_fifo           uvm_tlm_analysis_fifo #(T)  -     @7589
+        analysis_export          uvm_analysis_imp            -     @7829
+        get_ap                   uvm_analysis_port           -     @7780
+        get_peek_export          uvm_get_peek_imp            -     @7684
+        put_ap                   uvm_analysis_port           -     @7732
+        put_export               uvm_put_imp                 -     @7636
+      driven_rxd_fifo            uvm_tlm_analysis_fifo #(T)  -     @7859
+        analysis_export          uvm_analysis_imp            -     @8100
+        get_ap                   uvm_analysis_port           -     @8051
+        get_peek_export          uvm_get_peek_imp            -     @7955
+        put_ap                   uvm_analysis_port           -     @8003
+        put_export               uvm_put_imp                 -     @7907
+      driver                     usb_bfm_driver              -     @7407
+        expected_rx_port         uvm_analysis_port           -     @7555
+        rsp_port                 uvm_analysis_port           -     @7506
+        seq_item_port            uvm_seq_item_pull_port      -     @7457
+      monitor                    usb_bfm_monitor             -     @6690
+        analysis_port            uvm_analysis_port           -     @6739
+      rxd_sent_ap                uvm_analysis_port           -     @3281
+      sequencer                  usb_bfm_sequencer           -     @6775
+        rsp_export               uvm_analysis_export         -     @6832
+        seq_item_export          uvm_seq_item_pull_imp       -     @7376
+        arbitration_queue        array                       0     -    
+        lock_queue               array                       0     -    
+        num_last_reqs            integral                    32    'd1  
+        num_last_rsps            integral                    32    'd1  
+      tx_wire_checker            usb_tx_wire_checker         -     @8139
+        txd_rcvd_ap              uvm_analysis_port           -     @8190
+      txd_rcvd_ap                uvm_analysis_port           -     @3230
+------------------------------------------------------------------------
+
+UVM_INFO ../serial_agent/usb_bfm_monitor.sv(191) @ 0: uvm_test_top.env.usb_ag.monitor [USB_BFM_MON] USB BFM monitor started
+UVM_INFO ../env/usb_phy_scb.sv(208) @ 0: uvm_test_top.env.scoreboard [USB_SCB] USB PHY scoreboard started
+UVM_INFO ../apb_agent/phy_monitor.sv(126) @ 0: uvm_test_top.env.phy_ag.monitor [PHY_MON] PHY monitor started
+[TB_TOP] Reset released at time 20
+UVM_INFO ../apb_agent/phy_driver.sv(81) @ 21: uvm_test_top.env.phy_ag.driver [PHY_DRV] PHY driver started. Configured USB speed=1
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(93) @ 23: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] USB BFM driver started
+UVM_INFO ../serial_agent/usb_slave_model.sv(411) @ 819: uvm_test_top.env.usb_ag.sequencer@@line_state_packet [USB_PEER_PACKET] Peer->PHY packet id=0 speed=FS bytes=3 scored=1 EOP_SE0_bits=2 HS_SOF_EOP=0 inject_SE1=0 after_byte=-1 sync_alt=0 omit_stuff=0 break_sync=0 phase=0 rate_ppm=0 jitter=0
+UVM_INFO ../serial_agent/usb_slave_model.sv(415) @ 819: uvm_test_top.env.usb_ag.sequencer@@line_state_packet [USB_PEER_DATA] Peer->PHY packet id=0 byte[0] sent=0x2d
+UVM_INFO ../serial_agent/usb_slave_model.sv(415) @ 819: uvm_test_top.env.usb_ag.sequencer@@line_state_packet [USB_PEER_DATA] Peer->PHY packet id=0 byte[1] sent=0x55
+UVM_INFO ../serial_agent/usb_slave_model.sv(415) @ 819: uvm_test_top.env.usb_ag.sequencer@@line_state_packet [USB_PEER_DATA] Peer->PHY packet id=0 byte[2] sent=0x00
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 819: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=0 DM=1 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=0 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../env/usb_phy_scb.sv(297) @ 819: uvm_test_top.env.scoreboard [USB_RX_EXPECT] Peer queued RX packet id=0 speed=FS length=3
+UVM_INFO ../env/usb_phy_scb.sv(303) @ 819: uvm_test_top.env.scoreboard [USB_RX_EXPECT]   byte[0] expected DataOut=0x2d SOP=1 EOP=0
+UVM_INFO ../env/usb_phy_scb.sv(303) @ 819: uvm_test_top.env.scoreboard [USB_RX_EXPECT]   byte[1] expected DataOut=0x55 SOP=0 EOP=0
+UVM_INFO ../env/usb_phy_scb.sv(303) @ 819: uvm_test_top.env.scoreboard [USB_RX_EXPECT]   byte[2] expected DataOut=0x00 SOP=0 EOP=1
+UVM_INFO ../env/usb_phy_scb.sv(516) @ 819: uvm_test_top.env.scoreboard [USB_SLAVE_SENT] Peer->PHY scheduled byte[0] speed=FS data=0x2d SOP=1 EOP=0
+UVM_INFO ../env/usb_phy_scb.sv(516) @ 819: uvm_test_top.env.scoreboard [USB_SLAVE_SENT] Peer->PHY scheduled byte[1] speed=FS data=0x55 SOP=0 EOP=0
+UVM_INFO ../env/usb_phy_scb.sv(516) @ 819: uvm_test_top.env.scoreboard [USB_SLAVE_SENT] Peer->PHY scheduled byte[2] speed=FS data=0x00 SOP=0 EOP=1
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 898: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 898: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=1 DM=0 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=1 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 978: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 978: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=0 DM=1 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=0 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 1058: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 1058: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=1 DM=0 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=1 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 1138: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 1138: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=0 DM=1 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=0 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 1218: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 1218: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=1 DM=0 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=1 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 1298: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 1298: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=0 DM=1 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=0 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 1378: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 1378: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=0 DM=1 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=0 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 1458: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 1458: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=0 DM=1 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=0 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 1538: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 1538: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=1 DM=0 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=1 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 1618: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 1618: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=1 DM=0 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=1 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 1698: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 1698: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=1 DM=0 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=1 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 1778: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 1778: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=0 DM=1 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=0 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 1858: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 1858: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=0 DM=1 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=0 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 1938: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 1938: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=1 DM=0 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=1 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 2018: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 2018: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=0 DM=1 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=0 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 2098: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 2098: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=0 DM=1 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=0 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 2178: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 2178: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=1 DM=0 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=1 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 2258: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 2258: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=1 DM=0 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=1 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 2338: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 2338: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=0 DM=1 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=0 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 2418: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 2418: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=0 DM=1 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=0 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 2498: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 2498: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=1 DM=0 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=1 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 2578: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 2578: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=1 DM=0 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=1 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 2658: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 2658: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=0 DM=1 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=0 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 2738: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 2738: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=1 DM=0 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=1 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 2818: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 2818: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=0 DM=1 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=0 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 2898: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 2898: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=1 DM=0 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=1 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 2978: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 2978: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=0 DM=1 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=0 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 3058: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 3058: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=1 DM=0 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=1 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 3138: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 3138: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=0 DM=1 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=0 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 3218: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 3218: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=1 DM=0 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=1 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 3298: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 3298: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=0 DM=1 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=0 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 3378: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 3378: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=0 DM=0 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=0 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../env/usb_phy_scb.sv(613) @ 3403: uvm_test_top.env.scoreboard [USB_RX_COMPARE] byte id=0    MATCH speed=FS expected=0x2d actual=0x2d SOP_exp/actual=1/1 EOP_exp/actual=0/0 RxError=0
+UVM_INFO ../env/usb_phy_scb.sv(703) @ 3403: uvm_test_top.env.scoreboard [USB_SCB_RX] PHY_TXN ID=0 SPEED=1 DATA=0x2d VALID=1 READY=0 SOP=1 EOP=0 SOF=0 RXERR=0 STUFF=0 ALIGN=0 LINE=0 SYNC=0 RESET=0 EB_OVF=0
+UVM_INFO ../env/usb_phy_scb.sv(613) @ 3419: uvm_test_top.env.scoreboard [USB_RX_COMPARE] byte id=1    MATCH speed=FS expected=0x55 actual=0x55 SOP_exp/actual=0/0 EOP_exp/actual=0/0 RxError=0
+UVM_INFO ../env/usb_phy_scb.sv(703) @ 3419: uvm_test_top.env.scoreboard [USB_SCB_RX] PHY_TXN ID=1 SPEED=1 DATA=0x55 VALID=1 READY=0 SOP=0 EOP=0 SOF=0 RXERR=0 STUFF=0 ALIGN=0 LINE=0 SYNC=0 RESET=0 EB_OVF=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 3458: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 3458: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=0 DM=0 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=0 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 3538: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(115) @ 3538: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Driving transaction: USB_BFM_TXN ID=0 SPEED=1 DP=1 DM=0 DRIVE=1 PHY_OE=0 EXT_OE=0 CONTENTION=0 SERIAL=1 ANALOG_EN=0 DURATION=40 IDLE=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(351) @ 3618: uvm_test_top.env.usb_ag.driver [USB_PEER_WIRE] packet id=0 speed=FS complete; checked_symbols/clocks=1400 line_errors=0
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(385) @ 3619: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] Transaction completed: ID=0 duration=40
+UVM_INFO ../env/usb_phy_scb.sv(613) @ 3627: uvm_test_top.env.scoreboard [USB_RX_COMPARE] byte id=2    MATCH speed=FS expected=0x00 actual=0x00 SOP_exp/actual=0/0 EOP_exp/actual=1/1 RxError=0
+UVM_INFO ../env/usb_phy_scb.sv(703) @ 3627: uvm_test_top.env.scoreboard [USB_SCB_RX] PHY_TXN ID=2 SPEED=1 DATA=0x00 VALID=1 READY=0 SOP=0 EOP=1 SOF=0 RXERR=0 STUFF=0 ALIGN=0 LINE=0 SYNC=0 RESET=0 EB_OVF=0
+UVM_INFO ../test/usb_phy_line_state_test.sv(82) @ 3629: uvm_test_top [LINE_STATE] Sampled speed=FS J=16 K=17 SE0=2 SE1=0 SIE register checks=175
+UVM_INFO /tools/cadence_march2021/XCELIUM2009/tools/methodology/UVM/CDNS-1.1d/sv/src/base/uvm_objection.svh(1268) @ 3629: reporter [TEST_DONE] 'run' phase is ready to proceed to the 'extract' phase
+xmsim: *N,COVNSM: (File: ../env/usb_phy_coverage.sv, Line: 231):(Time: 3629 NS + 32) Sampling of covergroup type "usb_phy_coverage::cg_tx" (../env/usb_phy_coverage.sv:87), referred in the statement is not enabled. As a result, coverage methods get_coverage(), get_inst_coverage(), get_hitcount(), and get_inst_hitcount() will return 0 coverage.
+xmsim: *N,COVNSM: (File: ../env/usb_phy_coverage.sv, Line: 231):(Time: 3629 NS + 32) Sampling of covergroup type "usb_phy_coverage::cg_rx" (../env/usb_phy_coverage.sv:96), referred in the statement is not enabled. As a result, coverage methods get_coverage(), get_inst_coverage(), get_hitcount(), and get_inst_hitcount() will return 0 coverage.
+xmsim: *N,COVNSM: (File: ../env/usb_phy_coverage.sv, Line: 231):(Time: 3629 NS + 32) Sampling of covergroup type "usb_phy_coverage::cg_status" (../env/usb_phy_coverage.sv:111), referred in the statement is not enabled. As a result, coverage methods get_coverage(), get_inst_coverage(), get_hitcount(), and get_inst_hitcount() will return 0 coverage.
+xmsim: *N,COVNSM: (File: ../env/usb_phy_coverage.sv, Line: 231):(Time: 3629 NS + 32) Sampling of covergroup type "usb_phy_coverage::cg_cdr_state" (../env/usb_phy_coverage.sv:128), referred in the statement is not enabled. As a result, coverage methods get_coverage(), get_inst_coverage(), get_hitcount(), and get_inst_hitcount() will return 0 coverage.
+xmsim: *N,COVNSM: (File: ../env/usb_phy_coverage.sv, Line: 231):(Time: 3629 NS + 32) Sampling of covergroup type "usb_phy_coverage::cg_cdr_stim" (../env/usb_phy_coverage.sv:137), referred in the statement is not enabled. As a result, coverage methods get_coverage(), get_inst_coverage(), get_hitcount(), and get_inst_hitcount() will return 0 coverage.
+xmsim: *N,COVNSM: (File: ../env/usb_phy_coverage.sv, Line: 231):(Time: 3629 NS + 32) Sampling of covergroup type "usb_phy_coverage::cg_line_state" (../env/usb_phy_coverage.sv:147), referred in the statement is not enabled. As a result, coverage methods get_coverage(), get_inst_coverage(), get_hitcount(), and get_inst_hitcount() will return 0 coverage.
+UVM_INFO ../env/usb_phy_coverage.sv(231) @ 3629: uvm_test_top.env.coverage [USB_COV] TX=0.0% RX=0.0% STATUS=0.0% CDR_STATE=0.0% CDR_STIM=0.0% LINE=0.0%
+xmsim: *N,COVNSM: (File: ../env/usb_phy_coverage.sv, Line: 237):(Time: 3629 NS + 32) Sampling of covergroup type "usb_phy_coverage::cg_fault_matrix" (../env/usb_phy_coverage.sv:6), referred in the statement is not enabled. As a result, coverage methods get_coverage(), get_inst_coverage(), get_hitcount(), and get_inst_hitcount() will return 0 coverage.
+xmsim: *N,COVNSM: (File: ../env/usb_phy_coverage.sv, Line: 237):(Time: 3629 NS + 32) Sampling of covergroup type "usb_phy_coverage::cg_turnaround" (../env/usb_phy_coverage.sv:20), referred in the statement is not enabled. As a result, coverage methods get_coverage(), get_inst_coverage(), get_hitcount(), and get_inst_hitcount() will return 0 coverage.
+xmsim: *N,COVNSM: (File: ../env/usb_phy_coverage.sv, Line: 237):(Time: 3629 NS + 32) Sampling of covergroup type "usb_phy_coverage::cg_sie_violation" (../env/usb_phy_coverage.sv:29), referred in the statement is not enabled. As a result, coverage methods get_coverage(), get_inst_coverage(), get_hitcount(), and get_inst_hitcount() will return 0 coverage.
+xmsim: *N,COVNSM: (File: ../env/usb_phy_coverage.sv, Line: 237):(Time: 3629 NS + 32) Sampling of covergroup type "usb_phy_coverage::cg_mixed" (../env/usb_phy_coverage.sv:41), referred in the statement is not enabled. As a result, coverage methods get_coverage(), get_inst_coverage(), get_hitcount(), and get_inst_hitcount() will return 0 coverage.
+xmsim: *N,COVNSM: (File: ../env/usb_phy_coverage.sv, Line: 237):(Time: 3629 NS + 32) Sampling of covergroup type "usb_phy_coverage::cg_eb_random" (../env/usb_phy_coverage.sv:50), referred in the statement is not enabled. As a result, coverage methods get_coverage(), get_inst_coverage(), get_hitcount(), and get_inst_hitcount() will return 0 coverage.
+xmsim: *N,COVNSM: (File: ../env/usb_phy_coverage.sv, Line: 237):(Time: 3629 NS + 32) Sampling of covergroup type "usb_phy_coverage::cg_reset_phase" (../env/usb_phy_coverage.sv:62), referred in the statement is not enabled. As a result, coverage methods get_coverage(), get_inst_coverage(), get_hitcount(), and get_inst_hitcount() will return 0 coverage.
+xmsim: *N,COVNSM: (File: ../env/usb_phy_coverage.sv, Line: 237):(Time: 3629 NS + 32) Sampling of covergroup type "usb_phy_coverage::cg_fault_position" (../env/usb_phy_coverage.sv:75), referred in the statement is not enabled. As a result, coverage methods get_coverage(), get_inst_coverage(), get_hitcount(), and get_inst_hitcount() will return 0 coverage.
+UVM_INFO ../env/usb_phy_coverage.sv(237) @ 3629: uvm_test_top.env.coverage [USB_COV_PLAN] fault_matrix=0.0% turnaround=0.0% SIE=0.0% mixed=0.0% EB=0.0% reset=0.0% fault_position=0.0%
+UVM_INFO ../apb_agent/phy_driver.sv(300) @ 3629: uvm_test_top.env.phy_ag.driver [PHY_DRV_REPORT] Total accepted SIE transactions = 0
+UVM_INFO ../apb_agent/phy_monitor.sv(425) @ 3629: uvm_test_top.env.phy_ag.monitor [PHY_MON_REPORT] ==========================================
+UVM_INFO ../apb_agent/phy_monitor.sv(434) @ 3629: uvm_test_top.env.phy_ag.monitor [PHY_MON_REPORT] TX accepted bytes       = 0
+UVM_INFO ../apb_agent/phy_monitor.sv(443) @ 3629: uvm_test_top.env.phy_ag.monitor [PHY_MON_REPORT] TX active cycles        = 0
+UVM_INFO ../apb_agent/phy_monitor.sv(452) @ 3629: uvm_test_top.env.phy_ag.monitor [PHY_MON_REPORT] RX valid bytes          = 3
+UVM_INFO ../apb_agent/phy_monitor.sv(461) @ 3629: uvm_test_top.env.phy_ag.monitor [PHY_MON_REPORT] RX status events        = 0
+UVM_INFO ../apb_agent/phy_monitor.sv(467) @ 3629: uvm_test_top.env.phy_ag.monitor [PHY_MON_REPORT] ==========================================
+UVM_INFO ../apb_agent/phy_agent.sv(232) @ 3629: uvm_test_top.env.phy_ag [PHY_AGENT] PHY agent report phase completed
+UVM_INFO ../env/usb_phy_scb.sv(1094) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] ==============================================
+UVM_INFO ../env/usb_phy_scb.sv(1100) @ 3629: uvm_test_top.env.scoreboard [USB_SCB]        USB 2.0 PHY SCOREBOARD REPORT
+UVM_INFO ../env/usb_phy_scb.sv(1106) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] ==============================================
+UVM_INFO ../env/usb_phy_scb.sv(1117) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] TX HANDSHAKES       : 0
+UVM_INFO ../env/usb_phy_scb.sv(1119) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] SERIAL TX BYTES DECODED/CHECKED : 0
+UVM_INFO ../env/usb_phy_scb.sv(1121) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] SLAVE RX BYTES DRIVEN           : 3
+UVM_INFO ../env/usb_phy_scb.sv(1123) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] TX UNDERRUN PACKETS              : 0
+UVM_INFO ../env/usb_phy_scb.sv(1129) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] TX SOP              : 0
+UVM_INFO ../env/usb_phy_scb.sv(1135) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] TX EOP              : 0
+UVM_INFO ../env/usb_phy_scb.sv(1141) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] TX SOF              : 0
+UVM_INFO ../env/usb_phy_scb.sv(1152) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] ----------------------------------------------
+UVM_INFO ../env/usb_phy_scb.sv(1158) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] RX VALID BYTES      : 3
+UVM_INFO ../env/usb_phy_scb.sv(1164) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] RX SOP              : 1
+UVM_INFO ../env/usb_phy_scb.sv(1170) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] RX EOP              : 1
+UVM_INFO ../env/usb_phy_scb.sv(1176) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] RX ERROR EVENTS     : 0
+UVM_INFO ../env/usb_phy_scb.sv(1182) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] RX STUFF ERRORS     : 0
+UVM_INFO ../env/usb_phy_scb.sv(1188) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] RX ALIGN ERRORS     : 0
+UVM_INFO ../env/usb_phy_scb.sv(1194) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] RX LINE ERRORS      : 0
+UVM_INFO ../env/usb_phy_scb.sv(1200) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] RX SYNC ERRORS      : 0
+UVM_INFO ../env/usb_phy_scb.sv(1206) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] RX BUS RESETS       : 0
+UVM_INFO ../env/usb_phy_scb.sv(1208) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] RX EB OVERFLOWS     : 0
+UVM_INFO ../env/usb_phy_scb.sv(1219) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] ----------------------------------------------
+UVM_INFO ../env/usb_phy_scb.sv(1225) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] BUS SEGMENTS        : 27
+UVM_INFO ../env/usb_phy_scb.sv(1231) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] BUS DPDM=10         : 12
+UVM_INFO ../env/usb_phy_scb.sv(1237) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] BUS DPDM=01         : 12
+UVM_INFO ../env/usb_phy_scb.sv(1243) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] BUS SE0             : 1
+UVM_INFO ../env/usb_phy_scb.sv(1249) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] BUS SE1             : 0
+UVM_INFO ../env/usb_phy_scb.sv(1255) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] BUS UNKNOWN         : 0
+UVM_INFO ../env/usb_phy_scb.sv(1261) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] BUS RELEASED        : 2
+UVM_INFO ../env/usb_phy_scb.sv(1267) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] BUS CONTENTION      : 0
+UVM_INFO ../env/usb_phy_scb.sv(1278) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] ----------------------------------------------
+UVM_INFO ../env/usb_phy_scb.sv(1284) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] TOTAL ERRORS        : 0
+UVM_INFO ../env/usb_phy_scb.sv(1290) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] TOTAL WARNINGS      : 0
+UVM_INFO ../env/usb_phy_scb.sv(1296) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] ==============================================
+UVM_INFO ../env/usb_phy_scb.sv(1305) @ 3629: uvm_test_top.env.scoreboard [USB_SCB] SCOREBOARD: NO ERRORS REPORTED
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(465) @ 3629: uvm_test_top.env.usb_ag.driver [USB_BFM_DRV] USB BFM driver report phase completed
+UVM_INFO ../serial_agent/usb_bfm_driver.sv(468) @ 3629: uvm_test_top.env.usb_ag.driver [USB_PEER_WIRE] peer packets=1 checked symbol clocks=1400 line errors=0
+UVM_INFO ../serial_agent/usb_bfm_monitor.sv(525) @ 3629: uvm_test_top.env.usb_ag.monitor [USB_BFM_MON_REPORT] ----------------------------------------
+UVM_INFO ../serial_agent/usb_bfm_monitor.sv(534) @ 3629: uvm_test_top.env.usb_ag.monitor [USB_BFM_MON_REPORT] Total samples       = 1804
+UVM_INFO ../serial_agent/usb_bfm_monitor.sv(543) @ 3629: uvm_test_top.env.usb_ag.monitor [USB_BFM_MON_REPORT] Observed segments   = 27
+UVM_INFO ../serial_agent/usb_bfm_monitor.sv(549) @ 3629: uvm_test_top.env.usb_ag.monitor [USB_BFM_MON_REPORT] ----------------------------------------
+UVM_INFO ../serial_agent/usb_slave_model.sv(300) @ 3629: uvm_test_top.env.usb_ag.tx_wire_checker [TX_WIRE] Wire packets=0 inserted stuff bits=0 HS SOF EOP=0 ready stalls=0 underruns=0
+UVM_INFO ../serial_agent/usb_bfm_agent.sv(243) @ 3629: uvm_test_top.env.usb_ag [USB_BFM_AGENT] USB BFM agent report phase completed
+UVM_INFO ../env/usb_phy_env.sv(293) @ 3629: uvm_test_top.env [USB_PHY_ENV] USB PHY environment report phase completed
+UVM_INFO ../test/usb_phy_base_test.sv(174) @ 3629: uvm_test_top [BASE_TEST] USB PHY base test completed.
+
+--- UVM Report catcher Summary ---
+
+
+Number of demoted UVM_FATAL reports  :    0
+Number of demoted UVM_ERROR reports  :    0
+Number of demoted UVM_WARNING reports:    0
+Number of caught UVM_FATAL reports   :    0
+Number of caught UVM_ERROR reports   :    0
+Number of caught UVM_WARNING reports :    0
+
+--- UVM Report Summary ---
+
+** Report counts by severity
+UVM_INFO :  182
+UVM_WARNING :    0
+UVM_ERROR :    0
+UVM_FATAL :    0
+** Report counts by id
+[BASE_TEST]     4
+[LINE_STATE]     1
+[PHY_AGENT]     5
+[PHY_DRV]     1
+[PHY_DRV_REPORT]     1
+[PHY_MON]     1
+[PHY_MON_REPORT]     6
+[PHY_SEQUENCER]     1
+[RNTST]     1
+[TEST_DONE]     1
+[TX_WIRE]     1
+[USB_BFM_AGENT]     5
+[USB_BFM_CFG]     2
+[USB_BFM_DRV]    72
+[USB_BFM_MON]     2
+[USB_BFM_MON_REPORT]     4
+[USB_COV]     1
+[USB_COV_PLAN]     1
+[USB_PEER_DATA]     3
+[USB_PEER_PACKET]     1
+[USB_PEER_WIRE]     2
+[USB_PHY_ENV]     5
+[USB_PHY_ENV_CFG]    10
+[USB_RX_COMPARE]     3
+[USB_RX_EXPECT]     4
+[USB_SCB]    36
+[USB_SCB_RX]     3
+[USB_SLAVE_SENT]     3
+[UVMTOP]     2
+Simulation complete via $finish(1) at time 3629 NS + 47
+/tools/cadence_march2021/XCELIUM2009/tools/methodology/UVM/CDNS-1.1d/sv/src/base/uvm_root.svh:457     $finish;
+xcelium> exit
+TOOL:	xrun(64)	20.09-s009: Exiting on Dec 03, 2026 at 02:16:31 IST  (total: 00:00:00)

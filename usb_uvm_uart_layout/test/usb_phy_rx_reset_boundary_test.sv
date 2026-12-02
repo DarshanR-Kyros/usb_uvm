@@ -72,8 +72,31 @@ class usb_phy_rx_reset_boundary_test extends usb_phy_base_test;
   virtual task run_phase(uvm_phase phase);
     phase.raise_objection(this);
     wait(env_cfg.phy_cfg.vif.rst_n===1'b1);
-    if(env_cfg.speed==HS)
-      `uvm_fatal("RX_RESET_BOUNDARY","LS/FS reset detector excludes HS idle SE0")
+    if(env_cfg.speed==HS) begin
+      usb_slave_line_state_seq idle;
+      byte unsigned clean[$];
+      int old_reset,old_bytes,old_eop;
+      idle=usb_slave_line_state_seq::type_id::create("hs_idle");
+      idle.packet_speed=HS;idle.requested_state=2'b00;idle.hold_clocks=1600;
+      old_reset=env.scoreboard.rx_bus_reset_count;
+      idle.start(env.usb_ag.sequencer);
+      repeat(32) @(posedge env_cfg.phy_cfg.vif.clk);
+      if(env.scoreboard.rx_bus_reset_count!=old_reset ||
+         env_cfg.phy_cfg.vif.rx_bus_reset!==1'b0)
+        `uvm_error("RX_RESET_BOUNDARY","HS idle SE0 incorrectly asserted LS/FS bus reset")
+      repeat(88) @(posedge env_cfg.phy_cfg.vif.clk);
+      env.scoreboard.require_expected_rx=1;
+      old_eop=env.scoreboard.rx_eop_count;old_bytes=env.scoreboard.rx_byte_count;
+      clean.push_back(8'h2d);clean.push_back(8'ha5);
+      env.usb_ag.send_packet(clean);
+      for(int t=0;t<512 && env.scoreboard.rx_eop_count==old_eop;t++)
+        @(posedge env_cfg.phy_cfg.vif.clk);
+      if(env.scoreboard.rx_eop_count!=old_eop+1 ||
+         env.scoreboard.rx_byte_count!=old_bytes+clean.size())
+        `uvm_error("RX_RESET_BOUNDARY","HS receive failed after idle SE0")
+      phase.drop_objection(this);
+      return;
+    end
     repeat((env_cfg.speed==LS)?3200:400) @(posedge env_cfg.phy_cfg.vif.clk);
     drive_and_check(1199);
     drive_and_check(1200);

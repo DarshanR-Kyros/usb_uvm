@@ -1,6 +1,5 @@
 // Require an externally driven HS packet to reach the SIE RX output.
-// The supplied CDR explicitly disables HS, so this test is expected to
-// expose an RTL/integration failure until an HS receive source is connected.
+// The latest CDR includes an HS retimer. Missing required RX data is a failure.
 class usb_phy_hs_rx_required_test extends usb_phy_base_test;
   `uvm_component_utils(usb_phy_hs_rx_required_test)
 

@@ -1,5 +1,5 @@
 // RESET_CASE=0: initialization; 1: reset during TX; 2: reset during RX.
-// RX case uses the real LS/FS CDR; HS RX has no implementation in this RTL.
+// RX cases exercise the selected LS/FS CDR or HS retimer.
 class usb_phy_reset_test extends usb_phy_base_test;
   `uvm_component_utils(usb_phy_reset_test)
   virtual usb_phy_if #(8) vif;

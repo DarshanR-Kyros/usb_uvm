@@ -126,12 +126,11 @@ class usb_phy_coverage extends uvm_component;
   endgroup
 
   covergroup cg_cdr_state with function sample(speed_t speed,
-                                                bit [1:0] state,
+                                                bit phase_valid,
                                                 bit strobe);
     option.per_instance=1;
     cp_speed: coverpoint speed {bins ls={LS};bins fs={FS};}
-    cp_state: coverpoint state {bins idle={0};bins acquire={1};
-                               bins track={2};bins loss={3};}
+    cp_state: coverpoint phase_valid {bins idle={0};bins tracking={1};}
     cp_strobe: coverpoint strobe {bins absent={0};bins present={1};}
     speed_state: cross cp_speed,cp_state;
   endgroup
@@ -182,7 +181,7 @@ class usb_phy_coverage extends uvm_component;
         continue;
       end
       if(vif.cb_mon.usb_speed inside {LS,FS})
-        cg_cdr_state.sample(vif.cb_mon.usb_speed,vif.cdr_state,
+        cg_cdr_state.sample(vif.cb_mon.usb_speed,vif.cdr_phase_valid,
                             vif.cdr_recovered_bit_clk);
       if(vif.cb_mon.sie_clk_en===1'b1)
         cg_line_state.sample(vif.cb_mon.usb_speed,vif.cb_mon.LineState);

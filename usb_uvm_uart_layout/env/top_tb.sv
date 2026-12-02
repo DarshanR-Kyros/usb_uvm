@@ -76,8 +76,6 @@ module top_tb #(parameter int EB_DEPTH=16, EB_PREFILL=2, SIE_PHASE=0);
     // Analog receiver inputs
     .analog_d_plus    (phy_if.analog_d_plus),
     .analog_d_minus   (phy_if.analog_d_minus),
-    .analog_enable    (phy_if.analog_enable),
-    .analog_serial    (phy_if.analog_serial),
 
     // SIE transmit interface
     .sof_packet       (phy_if.sof_packet),
@@ -131,9 +129,8 @@ module top_tb #(parameter int EB_DEPTH=16, EB_PREFILL=2, SIE_PHASE=0);
   // it as a top-level port. Observe the internal status for verification.
   assign phy_if.rx_eb_overflow = dut.rx_eb_overflow;
   assign phy_if.rx_internal_eop = dut.dut_rx.eop_det;
-  assign phy_if.cdr_locked = dut.dut_cdr.locked;
-  assign phy_if.cdr_state = dut.dut_cdr.fsm_state;
-  assign phy_if.cdr_ce = dut.dut_cdr.ce;
+  // The new CDR exposes phase-valid internally but has no lock FSM output.
+  assign phy_if.cdr_phase_valid = dut.dut_cdr.u_cdr_fs_ls.phase_valid;
   assign phy_if.cdr_recovered_bit_clk = dut.recovered_bit_clk;
   assign phy_if.cdr_dp_out = dut.d_plus;
   assign phy_if.cdr_dm_out = dut.d_minus;
@@ -148,7 +145,7 @@ assign bus_if.phy_tx_valid = phy_if.tx_valid;
 // Shared bus to DUT RX
 assign phy_if.analog_d_plus  = bus_if.bus_dp;
 assign phy_if.analog_d_minus = bus_if.bus_dm;
-// Model the external analog receiver's local-TX squelch.
+// Legacy BFM bookkeeping only. The new DUT has no receiver-enable port.
 assign phy_if.analog_enable = phy_if.analog_enable_req && !phy_if.tx_valid;
 
 

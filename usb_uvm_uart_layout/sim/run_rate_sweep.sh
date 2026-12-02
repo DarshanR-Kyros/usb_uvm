@@ -20,7 +20,7 @@ for hz in $values; do
   if ! "$simulator" -64bit -sv -access +rwc -top usb_speed_tick_rate_tb \
       -defparam "usb_speed_tick_rate_tb.CLK_HZ=$hz" \
       -defparam "usb_speed_tick_rate_tb.ROLE=$role" \
-      ../rtl/pkg.sv ../rtl/bit_enable.sv usb_speed_tick_rate_tb.sv \
+      ../rtl/phy_top/pkg.sv ../rtl/phy_tx/bit_enable.sv usb_speed_tick_rate_tb.sv \
       -l "logs/tick_rate_${hz}_role${role}.log"; then
     failed=1
   fi

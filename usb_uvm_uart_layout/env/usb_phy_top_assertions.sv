@@ -94,11 +94,6 @@ module usb_phy_top_assertions (
     !(bus_if.device_oe && phy_if.tx_valid))
     else $error("DUT TX and external peer drove simultaneously");
 
-  a_local_tx_squelch: assert property (@(posedge phy_if.clk)
-    disable iff (!phy_if.rst_n)
-    phy_if.tx_valid |-> !phy_if.analog_enable)
-    else $error("Testbench analog receiver enabled during local TX");
-
   a_hs_no_bus_reset: assert property (@(posedge phy_if.clk)
     disable iff (!phy_if.rst_n)
     phy_if.usb_speed==HS |-> !phy_if.rx_bus_reset)

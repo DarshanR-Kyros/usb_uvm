@@ -1,6 +1,6 @@
 # USB PHY test-plan traceability
 
-Source: USB_2_0_Digital_PHY_Final_testPlan(2).xlsx. Source review only. No Xcelium execution succeeded.
+Source: USB_2_0_Digital_PHY_Final_testPlan(2).xlsx. For the latest HS CDR integration and superseding interface notes, see LATEST_RTL_INTEGRATION.md. This mapping has not been revalidated by simulation.
 
 Plan rows are reported as partial or blocked. Existing functional covergroups cover selected TX/RX length, speed, status, CDR and line states; they do not constitute coverage closure for these rows.
 
